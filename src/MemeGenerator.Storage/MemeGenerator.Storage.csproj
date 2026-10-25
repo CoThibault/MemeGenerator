@@ -1,1 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk"></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.104.6" />
+    <PackageReference Include="SkiaSharp" Version="4.153.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.153.1" />
+    <ProjectReference Include="../MemeGenerator.Core/MemeGenerator.Core.csproj" />
+    <EmbeddedResource Include="Migrations/001_initial.sql" />
+  </ItemGroup>
+</Project>

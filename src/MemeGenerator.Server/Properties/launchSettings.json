@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "MemeGenerator": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "http://localhost:8080",
+      "applicationUrl": "http://0.0.0.0:5180",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}

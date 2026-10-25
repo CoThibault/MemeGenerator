@@ -16,3 +16,7 @@ Approved on 25 October 2026. This document supplements the product requirements;
 Tailwind uses its official standalone CLI, without Node/npm. External .NET libraries use NuGet.
 
 Additional storage recovery, configuration and dependency decisions will be recorded here as implementation establishes them.
+
+Npgsql under the PostgreSQL license is explicitly approved. Impact is requested from the user's installed fonts; no font file is redistributed. A visible warning accompanies the system fallback when Impact is absent.
+
+All mutations and cleanup share a PostgreSQL advisory lock. Immutable object keys are durably registered before upload. Metadata and ordered zones commit in one database transaction. Failed or ambiguous writes leave the registered object in place. A worker removes registered objects older than one hour only after checking under the same lock that no template references them. Deletes remove metadata first; obsolete objects are reclaimed asynchronously. Writes are not automatically retried. This prioritizes data preservation over immediate space recovery.
