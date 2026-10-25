@@ -8,5 +8,6 @@
     <ProjectReference Include="../../src/MemeGenerator.Core/MemeGenerator.Core.csproj" />
     <ProjectReference Include="../../src/MemeGenerator.Storage/MemeGenerator.Storage.csproj" />
   </ItemGroup>
-<ItemGroup><None Include="../Fixtures/coral.png" Link="coral.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>
+<ItemGroup><None Include="../Fixtures/coral.png" Link="coral.png" CopyToOutputDirectory="PreserveNewest" /><ProjectReference Include="../../src/MemeGenerator.Client/MemeGenerator.Client.csproj" /></ItemGroup></Project>
+
 

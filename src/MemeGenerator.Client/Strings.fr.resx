@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Studio" xml:space="preserve"><value>Studio de mèmes</value></data>
+  <data name="Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Changer de thème</value></data>
+  <data name="Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Working" xml:space="preserve"><value>Traitement en cours…</value></data>
+  <data name="Eyebrow" xml:space="preserve"><value>UNE BONNE IMAGE. LA BONNE RÉPLIQUE.</value></data>
+  <data name="HeroFirst" xml:space="preserve"><value>Petite image.</value></data>
+  <data name="HeroSecond" xml:space="preserve"><value>Grand effet.</value></data>
+  <data name="Intro" xml:space="preserve"><value>Transformez vos idées en mèmes. Choisissez un modèle, trouvez les mots et faites-en le vôtre.</value></data>
+  <data name="Templates" xml:space="preserve"><value>Vos modèles</value></data>
+  <data name="CatalogueHint" xml:space="preserve"><value>Le point de départ de votre prochaine réplique.</value></data>
+  <data name="NewTemplate" xml:space="preserve"><value>Créer un modèle</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher un modèle…</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Votre prochain mème commence ici.</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Aucun modèle trouvé.</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Importez une image et donnez une place à vos mots.</value></data>
+  <data name="UseTemplate" xml:space="preserve"><value>Créer un mème</value></data>
+  <data name="TextZones" xml:space="preserve"><value>zones de texte</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages du catalogue</value></data>
+  <data name="Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Back" xml:space="preserve"><value>Retour aux modèles</value></data>
+  <data name="TemplateEditor" xml:space="preserve"><value>ÉDITEUR DE MODÈLE</value></data>
+  <data name="MemeComposer" xml:space="preserve"><value>À VOUS DE JOUER</value></data>
+  <data name="EditTemplate" xml:space="preserve"><value>Modifier le modèle</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu en direct</value></data>
+  <data name="ChooseImageHint" xml:space="preserve"><value>Choisissez une image pour commencer</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Déplacez une zone avec le doigt ou la souris. Redimensionnez-la par son coin vert, ou utilisez les champs numériques.</value></data>
+  <data name="LocalRender" xml:space="preserve"><value>Généré sur votre appareil. Votre mème n’est jamais envoyé au serveur.</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom du modèle</value></data>
+  <data name="NamePlaceholder" xml:space="preserve"><value>Donnez un nom au modèle</value></data>
+  <data name="ReplaceImage" xml:space="preserve"><value>Remplacer l’image · réinitialise les zones</value></data>
+  <data name="ChooseImage" xml:space="preserve"><value>Image</value></data>
+  <data name="ImageLimits" xml:space="preserve"><value>JPEG, PNG ou WebP statique · 10 Mio / 20 Mpx max</value></data>
+  <data name="Zones" xml:space="preserve"><value>Zones de texte</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="ZoneLabel" xml:space="preserve"><value>Libellé de la zone</value></data>
+  <data name="Left" xml:space="preserve"><value>Gauche</value></data>
+  <data name="Top" xml:space="preserve"><value>Haut</value></data>
+  <data name="Width" xml:space="preserve"><value>Largeur</value></data>
+  <data name="Height" xml:space="preserve"><value>Hauteur</value></data>
+  <data name="CoordinateHint" xml:space="preserve"><value>Coordonnées relatives à l’image : de 0 à 1. Gardez chaque zone à l’intérieur de l’image.</value></data>
+  <data name="RemoveZone" xml:space="preserve"><value>Supprimer cette zone</value></data>
+  <data name="SaveTemplate" xml:space="preserve"><value>Enregistrer le modèle</value></data>
+  <data name="DeleteTemplate" xml:space="preserve"><value>Supprimer le modèle</value></data>
+  <data name="MakeItYours" xml:space="preserve"><value>Trouvez les bons mots.</value></data>
+  <data name="TextHint" xml:space="preserve"><value>Remplissez les zones de votre choix. Les zones vides restent invisibles.</value></data>
+  <data name="ImpactMissing" xml:space="preserve"><value>Impact n’est pas installée sur cet appareil. Une police système est utilisée ; le rendu sera différent.</value></data>
+  <data name="Optional" xml:space="preserve"><value>facultatif</value></data>
+  <data name="TextPlaceholder" xml:space="preserve"><value>Votre texte ici…</value></data>
+  <data name="FitHint" xml:space="preserve"><value>Le texte revient à la ligne et rétrécit pour tenir dans la zone. S’il devient trop petit, raccourcissez-le.</value></data>
+  <data name="CopyImage" xml:space="preserve"><value>Copier l’image</value></data>
+  <data name="Download" xml:space="preserve"><value>Télécharger le PNG</value></data>
+  <data name="Footer" xml:space="preserve"><value>Un peu d’imagination, beaucoup d’expression.</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>Le modèle partagé sera supprimé pour tout le monde. Cette action est irréversible.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="saved" xml:space="preserve"><value>Modèle enregistré. Ajoutez vos textes !</value></data>
+  <data name="deleted" xml:space="preserve"><value>Modèle supprimé.</value></data>
+  <data name="copied" xml:space="preserve"><value>Image copiée. Collez-la où vous voulez.</value></data>
+  <data name="downloaded" xml:space="preserve"><value>Le téléchargement du PNG a commencé.</value></data>
+  <data name="error_invalid_name" xml:space="preserve"><value>Saisissez un nom de modèle entre 1 et 120 caractères.</value></data>
+  <data name="error_invalid_zones" xml:space="preserve"><value>Ajoutez de 1 à 12 zones nommées, entièrement dans l’image.</value></data>
+  <data name="error_image_size" xml:space="preserve"><value>L’image dépasse 10 Mio ou 20 mégapixels.</value></data>
+  <data name="error_image_format" xml:space="preserve"><value>Cette image est illisible. Choisissez un fichier JPEG, PNG ou WebP valide.</value></data>
+  <data name="error_image_animated" xml:space="preserve"><value>Les images animées ne sont pas prises en charge. Choisissez une image statique.</value></data>
+  <data name="error_image_required" xml:space="preserve"><value>Choisissez d’abord une image.</value></data>
+  <data name="error_not_found" xml:space="preserve"><value>Ce modèle n’existe plus. Retournez au catalogue et actualisez-le.</value></data>
+  <data name="error_invalid_request" xml:space="preserve"><value>La demande est invalide. Vérifiez les valeurs saisies.</value></data>
+  <data name="error_invalid_origin" xml:space="preserve"><value>Cette action doit provenir de l’adresse de l’application.</value></data>
+  <data name="error_unexpected" xml:space="preserve"><value>L’opération n’a pas pu être confirmée. Vérifiez le catalogue avant de réessayer un enregistrement.</value></data>
+  <data name="error_connection" xml:space="preserve"><value>Connexion interrompue. Votre saisie est conservée. Vérifiez le catalogue avant de réessayer un enregistrement.</value></data>
+  <data name="error_clipboard" xml:space="preserve"><value>Le presse-papier est indisponible ou refusé. Utilisez Télécharger le PNG, ou ouvrez l’application en HTTPS ou sur localhost.</value></data>
+</root>
