@@ -7,82 +7,194 @@
 
 <PageTitle>MemeGenerator · @L["Studio"]</PageTitle>
 <header class="topbar">
-    <button class="brand" @onclick="Vm.Back" aria-label="MemeGenerator"><span class="brand-icon">m.</span> meme<span class="font-light">generator</span><span class="badge">STUDIO</span></button>
+    <button class="brand" @onclick="Vm.Back" aria-label="MemeGenerator"><span class="brand-icon">m.</span> meme<span
+            class="font-light">generator</span><span class="badge">STUDIO</span></button>
     <div class="flex items-center gap-3">
         <label class="sr-only" for="language">@L["Language"]</label>
-        <select id="language" class="language" value="@Vm.Language" @onchange="e => Vm.LanguageAsync(e.Value!.ToString()!)"><option value="en">EN</option><option value="fr">FR</option></select>
-        <button class="icon-button" @onclick="Vm.ThemeAsync" aria-label="@L["ToggleTheme"]">@(Vm.Theme == "dark" ? "☀" : "☾")</button>
+        <select id="language" class="language" value="@Vm.Language"
+                @onchange="e => Vm.LanguageAsync(e.Value!.ToString()!)">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+        </select>
+        <button class="icon-button" @onclick="Vm.ThemeAsync"
+                aria-label="@L["ToggleTheme"]">@(Vm.Theme == "dark" ? "☀" : "☾")</button>
     </div>
 </header>
 <main class="shell" aria-busy="@Vm.Busy">
     @if (Vm.Error is not null)
     {
-        <div class="notice error" role="alert">@L["error_" + Vm.Error] @if (Vm.Reference is not null) { <small>@L["Reference"]: @Vm.Reference</small> }</div>
+        <div class="notice error" role="alert">@L["error_" + Vm.Error]
+            @if (Vm.Reference is not null)
+            {
+                <small>@L["Reference"]: @Vm.Reference</small>
+            }
+        </div>
     }
-    @if (Vm.Success is not null) { <div class="notice success" role="status">@L[Vm.Success]</div> }
-    @if (Vm.Busy) { <div class="busy" role="status">@L["Working"]</div> }
+    @if (Vm.Success is not null)
+    {
+        <div class="notice success" role="status">@L[Vm.Success]</div>
+    }
+    @if (Vm.Busy)
+    {
+        <div class="busy" role="status">@L["Working"]</div>
+    }
     @if (Vm.Mode == "catalogue")
     {
         <section class="hero">
-            <div><p class="eyebrow">@L["Eyebrow"]</p><h1>@L["HeroFirst"]<br /><span>@L["HeroSecond"]</span></h1><p class="intro">@L["Intro"]</p></div>
-            <div class="hero-art" aria-hidden="true"><div class="art-card back">:)</div><div class="art-card front"><span>YOUR TEXT</span><strong>YOUR MEME.</strong><i>✳</i></div></div>
+            <div><p class="eyebrow">@L["Eyebrow"]</p>
+                <h1>@L["HeroFirst"]<br/><span>@L["HeroSecond"]</span></h1>
+                <p class="intro">@L["Intro"]</p></div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-card back">:)</div>
+                <div class="art-card front"><span>YOUR TEXT</span><strong>YOUR MEME.</strong><i>✳</i></div>
+            </div>
         </section>
         <section class="catalogue" aria-label="@L["Templates"]">
-            <div class="section-heading"><div><h2>@L["Templates"] <span class="count">@Vm.Total</span></h2><p>@L["CatalogueHint"]</p></div><button class="primary" @onclick="Vm.Create" disabled="@Vm.Busy">＋ @L["NewTemplate"]</button></div>
-            <form class="search-row" @onsubmit="() => Vm.BrowseAsync()" @onsubmit:preventDefault><label class="sr-only" for="search">@L["Search"]</label><input id="search" @bind="Vm.Search" @bind:event="oninput" maxlength="120" placeholder="@L["Search"]" /><button class="secondary" type="submit" disabled="@Vm.Busy">@L["SearchButton"]</button></form>
+            <div class="section-heading">
+                <div><h2>@L["Templates"] <span class="count">@Vm.Total</span></h2>
+                    <p>@L["CatalogueHint"]</p></div>
+                <button class="primary" @onclick="Vm.Create" disabled="@Vm.Busy">＋ @L["NewTemplate"]</button>
+            </div>
+            <form class="search-row" @onsubmit="() => Vm.BrowseAsync()" @onsubmit:preventDefault><label class="sr-only"
+                                                                                                        for="search">@L["Search"]</label><input
+                    id="search" @bind="Vm.Search" @bind:event="oninput" maxlength="120" placeholder="@L["Search"]"/>
+                <button class="secondary" type="submit" disabled="@Vm.Busy">@L["SearchButton"]</button>
+            </form>
             @if (Vm.Templates.Length == 0 && !Vm.Busy)
             {
-                <div class="empty"><span class="empty-icon">▧</span><h3>@L[Vm.Search.Length == 0 ? "EmptyTitle" : "NoResults"]</h3><p>@L["EmptyHint"]</p><button class="secondary" @onclick="Vm.Create">@L["NewTemplate"]</button></div>
+                <div class="empty"><span class="empty-icon">▧</span>
+                    <h3>@L[Vm.Search.Length == 0 ? "EmptyTitle" : "NoResults"]</h3>
+                    <p>@L["EmptyHint"]</p>
+                    <button class="secondary" @onclick="Vm.Create">@L["NewTemplate"]</button>
+                </div>
             }
             <div class="template-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach (var card in Vm.Templates)
                 {
-                    <article class="template-card" @key="card.Id"><button class="card-image" @onclick="() => Vm.Open(card.Id, false)" aria-label="@(L["UseTemplate"] + ": " + card.Name)"><img src="@card.ImageUrl" alt="@card.Name" loading="lazy" /></button><div class="card-body"><div><h3>@card.Name</h3><p>@card.ZoneCount @L["TextZones"]</p></div><button class="icon-button" @onclick="() => Vm.Open(card.Id, true)" aria-label="@(L["Edit"] + ": " + card.Name)">✎</button></div><button class="card-action" @onclick="() => Vm.Open(card.Id, false)">@L["UseTemplate"] <span>↗</span></button></article>
+                    <article class="template-card" @key="card.Id">
+                        <button class="card-image" @onclick="() => Vm.Open(card.Id, false)"
+                                aria-label="@(L["UseTemplate"] + ": " + card.Name)"><img src="@card.ImageUrl"
+                                                                                         alt="@card.Name"
+                                                                                         loading="lazy"/></button>
+                        <div class="card-body">
+                            <div><h3>@card.Name</h3>
+                                <p>@card.ZoneCount @L["TextZones"]</p></div>
+                            <button class="icon-button" @onclick="() => Vm.Open(card.Id, true)"
+                                    aria-label="@(L["Edit"] + ": " + card.Name)">✎
+                            </button>
+                        </div>
+                        <button class="card-action"
+                                @onclick="() => Vm.Open(card.Id, false)">@L["UseTemplate"] <span>↗</span></button>
+                    </article>
                 }
             </div>
-            @if (Vm.Total > 12) { <nav class="pagination" aria-label="@L["Pages"]"><button class="secondary" disabled="@(Vm.Page == 1 || Vm.Busy)" @onclick="() => Vm.BrowseAsync(Vm.Page - 1)">← @L["Previous"]</button><span>@Vm.Page / @((Vm.Total + 11) / 12)</span><button class="secondary" disabled="@(Vm.Page * 12 >= Vm.Total || Vm.Busy)" @onclick="() => Vm.BrowseAsync(Vm.Page + 1)">@L["Next"] →</button></nav> }
+            @if (Vm.Total > 12)
+            {
+                <nav class="pagination" aria-label="@L["Pages"]">
+                    <button class="secondary" disabled="@(Vm.Page == 1 || Vm.Busy)"
+                            @onclick="() => Vm.BrowseAsync(Vm.Page - 1)">← @L["Previous"]</button>
+                    <span>@Vm.Page / @((Vm.Total + 11) / 12)</span>
+                    <button class="secondary" disabled="@(Vm.Page * 12 >= Vm.Total || Vm.Busy)"
+                            @onclick="() => Vm.BrowseAsync(Vm.Page + 1)">@L["Next"] →
+                    </button>
+                </nav>
+            }
         </section>
     }
     else
     {
         <button class="back" @onclick="Vm.Back">← @L["Back"]</button>
-        <div class="workspace-heading"><p class="eyebrow">@L[Vm.Mode == "editor" ? "TemplateEditor" : "MemeComposer"]</p><h1>@(Vm.Mode == "editor" ? L[Vm.Existing ? "EditTemplate" : "NewTemplate"] : Vm.Name)</h1></div>
+        <div class="workspace-heading"><p
+                class="eyebrow">@L[Vm.Mode == "editor" ? "TemplateEditor" : "MemeComposer"]</p>
+            <h1>@(Vm.Mode == "editor" ? L[Vm.Existing ? "EditTemplate" : "NewTemplate"] : Vm.Name)</h1></div>
         <div class="workspace grid gap-6 lg:grid-cols-2">
-            <section class="preview-panel"><div class="panel-caption"><span>@L["Preview"]</span><span class="badge">PNG · 500 PX MAX</span></div><div class="canvas-wrap">
-                @if (Vm.ImageUrl.Length == 0) { <div class="placeholder"><span>▧</span><p>@L["ChooseImageHint"]</p></div> }
-                <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")" style="@(Vm.ImageUrl.Length == 0 ? "display:none" : "")" aria-label="@L["Preview"]"></canvas>
-            </div><p class="preview-note">@L[Vm.Mode == "editor" ? "DragHint" : "LocalRender"]</p></section>
+            <section class="preview-panel">
+                <div class="panel-caption"><span>@L["Preview"]</span><span class="badge">PNG · 500 PX MAX</span></div>
+                <div class="canvas-wrap">
+                    @if (Vm.ImageUrl.Length == 0)
+                    {
+                        <div class="placeholder"><span>▧</span>
+                            <p>@L["ChooseImageHint"]</p></div>
+                    }
+                    <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")"
+                            style="@(Vm.ImageUrl.Length == 0 ? "display:none" : "")"
+                            aria-label="@L["Preview"]"></canvas>
+                </div>
+                <p class="preview-note">@L[Vm.Mode == "editor" ? "DragHint" : "LocalRender"]</p></section>
             <section class="controls-panel">
                 @if (Vm.Mode == "editor")
                 {
-                    <label for="template-name">@L["Name"]</label><input id="template-name" @bind="Vm.Name" @bind:event="oninput" maxlength="120" placeholder="@L["NamePlaceholder"]" />
-                    <label for="image-input">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</label><div class="upload"><InputFile id="image-input" OnChange="e => Vm.UploadAsync(e.File)" accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy" /><small>@L["ImageLimits"]</small></div>
-                    <div class="section-heading compact"><h2>@L["Zones"]</h2><button class="secondary" @onclick="Vm.AddZone" disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">＋ @L["Add"]</button></div>
-                    <div class="zone-tabs">@for (var i = 0; i < Vm.Zones.Length; i++) { var index = i; <button class="@(Vm.Selected == index ? "active" : "")" @onclick="() => SelectZone(index)">@(index + 1) · @Vm.Zones[index].Label</button> }</div>
+                    <label for="template-name">@L["Name"]</label>
+                    <input id="template-name" @bind="Vm.Name" @bind:event="oninput" maxlength="120"
+                           placeholder="@L["NamePlaceholder"]"/>
+                    <label for="image-input">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</label>
+                    <div class="upload">
+                        <InputFile id="image-input" OnChange="e => Vm.UploadAsync(e.File)"
+                                   accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy"/>
+                        <small>@L["ImageLimits"]</small></div>
+                    <div class="section-heading compact"><h2>@L["Zones"]</h2>
+                        <button class="secondary" @onclick="Vm.AddZone"
+                                disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">＋ @L["Add"]</button>
+                    </div>
+                    <div class="zone-tabs">@for (var i = 0; i < Vm.Zones.Length; i++)
+                        {
+                            var index = i;
+                            <button class="@(Vm.Selected == index ? "active" : "")"
+                                    @onclick="() => SelectZone(index)">@(index + 1) · @Vm.Zones[index].Label</button>
+                        }
+                    </div>
                     @if (Vm.Zones.Length > 0)
                     {
                         var zone = Vm.Zones[Vm.Selected];
-                        <label for="zone-label">@L["ZoneLabel"]</label><input id="zone-label" @bind="zone.Label" @bind:event="oninput" maxlength="60" />
+                        <label for="zone-label">@L["ZoneLabel"]</label>
+                        <input id="zone-label" @bind="zone.Label" @bind:event="oninput" maxlength="60"/>
                         <div class="geometry grid grid-cols-2 gap-3">
-                            <label>@L["Left"]<input type="number" min="0" max="1" step="0.01" @bind="zone.X" @bind:after="Vm.Refresh" /></label>
-                            <label>@L["Top"]<input type="number" min="0" max="1" step="0.01" @bind="zone.Y" @bind:after="Vm.Refresh" /></label>
-                            <label>@L["Width"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Width" @bind:after="Vm.Refresh" /></label>
-                            <label>@L["Height"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Height" @bind:after="Vm.Refresh" /></label>
-                        </div><p class="hint">@L["CoordinateHint"]</p><button class="text-danger" @onclick="Vm.RemoveZone">@L["RemoveZone"]</button>
+                            <label>@L["Left"]<input type="number" min="0" max="1" step="0.01" @bind="zone.X"
+                                                    @bind:after="Vm.Refresh"/></label>
+                            <label>@L["Top"]<input type="number" min="0" max="1" step="0.01" @bind="zone.Y"
+                                                   @bind:after="Vm.Refresh"/></label>
+                            <label>@L["Width"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Width"
+                                                     @bind:after="Vm.Refresh"/></label>
+                            <label>@L["Height"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Height"
+                                                      @bind:after="Vm.Refresh"/></label>
+                        </div>
+                        <p class="hint">@L["CoordinateHint"]</p>
+                        <button class="text-danger" @onclick="Vm.RemoveZone">@L["RemoveZone"]</button>
                     }
-                    <button class="primary full" @onclick="Vm.SaveAsync" disabled="@(Vm.Busy || Vm.ImageUrl.Length == 0 || Vm.Zones.Length == 0)">@L["SaveTemplate"] →</button>
-                    @if (Vm.Existing) { <button class="text-danger full" @onclick="() => Vm.ConfirmDelete = true" disabled="@Vm.Busy">@L["DeleteTemplate"]</button> }
+
+                    <button class="primary full" @onclick="Vm.SaveAsync"
+                            disabled="@(Vm.Busy || Vm.ImageUrl.Length == 0 || Vm.Zones.Length == 0)">@L["SaveTemplate"] →
+                    </button>
+                    @if (Vm.Existing)
+                    {
+                        <button class="text-danger full" @onclick="() => Vm.ConfirmDelete = true"
+                                disabled="@Vm.Busy">@L["DeleteTemplate"]</button>
+                    }
                 }
                 else
                 {
-                    <h2>@L["MakeItYours"]</h2><p class="hint">@L["TextHint"]</p>
-                    @if (!Vm.ImpactAvailable) { <div class="notice warning">@L["ImpactMissing"]</div> }
+                    <h2>@L["MakeItYours"]</h2>
+                    <p class="hint">@L["TextHint"]</p>
+                    @if (!Vm.ImpactAvailable)
+                    {
+                        <div class="notice warning">@L["ImpactMissing"]</div>
+                    }
+
                     @for (var i = 0; i < Vm.Zones.Length; i++)
                     {
-                        var zone = Vm.Zones[i]; var field = $"caption-{i}";
-                        <label for="@field">@(i + 1). @zone.Label <span class="optional">@L["Optional"]</span></label><textarea id="@field" rows="3" maxlength="500" @bind="zone.Text" @bind:event="oninput" @bind:after="Vm.Refresh" placeholder="@L["TextPlaceholder"]"></textarea>
+                        var zone = Vm.Zones[i];
+                        var field = $"caption-{i}";
+                        <label for="@field">@(i + 1). @zone.Label <span class="optional">@L["Optional"]</span></label>
+                        <textarea id="@field" rows="3" maxlength="500" @bind="zone.Text" @bind:event="oninput"
+                                  @bind:after="Vm.Refresh" placeholder="@L["TextPlaceholder"]"></textarea>
                     }
-                    <p class="hint">@L["FitHint"]</p><button class="primary full" @onclick="() => Vm.ExportAsync(true)" disabled="@Vm.Busy">@L["CopyImage"] ↗</button><button class="secondary full" @onclick="() => Vm.ExportAsync(false)" disabled="@Vm.Busy">↓ @L["Download"]</button>
+
+                    <p class="hint">@L["FitHint"]</p>
+                    <button class="primary full" @onclick="() => Vm.ExportAsync(true)"
+                            disabled="@Vm.Busy">@L["CopyImage"] ↗
+                    </button>
+                    <button class="secondary full" @onclick="() => Vm.ExportAsync(false)" disabled="@Vm.Busy">
+                        ↓ @L["Download"]</button>
                 }
             </section>
         </div>
@@ -91,10 +203,20 @@
 <footer class="footer"><span>meme<span class="font-light">generator</span></span><span>@L["Footer"]</span></footer>
 @if (Vm.ConfirmDelete)
 {
-    <div class="modal-backdrop"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><h2 id="delete-title">@L["DeleteTemplate"]</h2><p>@L["DeleteWarning"]</p><div class="flex gap-3"><button class="secondary" @onclick="() => Vm.ConfirmDelete = false">@L["Cancel"]</button><button class="danger" @onclick="Vm.DeleteAsync" disabled="@Vm.Busy">@L["Delete"]</button></div></section></div>
+    <div class="modal-backdrop">
+        <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><h2
+                id="delete-title">@L["DeleteTemplate"]</h2>
+            <p>@L["DeleteWarning"]</p>
+            <div class="flex gap-3">
+                <button class="secondary" @onclick="() => Vm.ConfirmDelete = false">@L["Cancel"]</button>
+                <button class="danger" @onclick="Vm.DeleteAsync" disabled="@Vm.Busy">@L["Delete"]</button>
+            </div>
+        </section>
+    </div>
 }
 
 @code {
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -104,7 +226,12 @@
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) { await Vm.InitializeAsync().ConfigureAwait(true); StateHasChanged(); }
+        if (firstRender)
+        {
+            await Vm.InitializeAsync().ConfigureAwait(true);
+            StateHasChanged();
+        }
+
         if (Vm.NeedsRender) await Vm.RenderAsync().ConfigureAwait(true);
     }
 
@@ -116,13 +243,18 @@
 
     /// <summary>Selects the zone whose controls should be displayed.</summary>
     /// <param name="index">Selected zone index.</param>
-    private void SelectZone(int index) { Vm.Selected = index; Vm.Refresh(); }
+    private void SelectZone(int index)
+    {
+        Vm.Selected = index;
+        Vm.Refresh();
+    }
 
     /// <inheritdoc />
     public void Dispose()
     {
         Vm.Changed -= OnChanged;
     }
+
 }
 
 
