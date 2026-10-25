@@ -36,6 +36,8 @@ The local database contains synthetic test templates from the smoke checks; they
 - `e226d2c` — replace SkiaSharp with managed bounded PNG validation and codec tests.
 - `ed9cea3` — bilingual responsive Blazor studio, browser rendering and frontend state tests.
 - `72f9b99` — persistent container stack, shared launch profiles and retained dependency notices.
-- Final documentation commit — startup, configuration, decisions, recovery procedure and verification evidence.
+- `353d195` — startup, configuration, decisions, recovery procedure and verification evidence.
 
 These are local commits for human review; no remote push or merge is part of the delivery.
+
+A final startup-script check exposed a Windows PowerShell localhost resolution delay exceeding the original two-second probe timeout. The script now probes the configured IPv4 bind address directly with a five-second timeout; the complete Windows PowerShell startup passed after that correction (exit code 0, Ready: http://localhost:8080).

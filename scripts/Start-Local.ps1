@@ -11,10 +11,13 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Container startup failed.' }
     if (-not $DebugDependencies) {
         $port = 8080
+        $healthHost = "127.0.0.1"
         foreach ($line in Get-Content LOCAL/compose.env) { if ($line -match '^MEME_PORT=(\d+)$') { $port = [int]$Matches[1] } }
+        foreach ($line in Get-Content LOCAL/compose.env) { if ($line -match '^MEME_BIND=(.+)$' -and $Matches[1] -notin @('0.0.0.0', '::')) { $healthHost = $Matches[1] } }
+        $healthUri = [UriBuilder]::new("http", $healthHost, $port, "health").Uri
         $ready = $false
         for ($attempt = 0; $attempt -lt 30; $attempt++) {
-            try { $health = Invoke-RestMethod "http://localhost:$port/health" -TimeoutSec 2; $ready = $health.status -eq 'ready' } catch { $ready = $false }
+            try { $health = Invoke-RestMethod $healthUri -TimeoutSec 5; $ready = $health.status -eq 'ready' } catch { $ready = $false }
             if ($ready) { break }
             Start-Sleep -Seconds 1
         }
