@@ -1,0 +1,23 @@
+{
+    admin off
+    auto_https off
+}
+:80 {
+    encode zstd gzip
+    header X-Content-Type-Options nosniff
+    @image {
+        method GET HEAD
+        path_regexp image ^/images/([a-f0-9]{32}\.png)$
+        not expression `{http.request.uri.query} != ""`
+    }
+    handle @image {
+        rewrite * /buckets/templates/{re.image.1}
+        reverse_proxy seaweed:8888
+    }
+    handle /images* {
+        respond 404
+    }
+    handle {
+        reverse_proxy {$APP_UPSTREAM}
+    }
+}

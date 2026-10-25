@@ -5,7 +5,20 @@
       "launchBrowser": true,
       "launchUrl": "http://localhost:8080",
       "applicationUrl": "http://0.0.0.0:5180",
+      "workingDirectory": "$(ProjectDir)",
       "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    },
+    "Local containers": {
+      "commandName": "Executable",
+      "executablePath": "powershell.exe",
+      "commandLineArgs": "-NoProfile -ExecutionPolicy Bypass -File \"$(ProjectDir)../../scripts/Start-Local.ps1\"",
+      "workingDirectory": "$(ProjectDir)../.."
+    },
+    "Prepare debug storage": {
+      "commandName": "Executable",
+      "executablePath": "powershell.exe",
+      "commandLineArgs": "-NoProfile -ExecutionPolicy Bypass -File \"$(ProjectDir)../../scripts/Start-Local.ps1\" -DebugDependencies",
+      "workingDirectory": "$(ProjectDir)../.."
     }
   }
 }
