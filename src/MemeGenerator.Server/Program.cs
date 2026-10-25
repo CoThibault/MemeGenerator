@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseStaticWebAssets();
 var settingsPath = Environment.GetEnvironmentVariable("MEME_SETTINGS_FILE") ?? Path.GetFullPath("../../LOCAL/settings.json", builder.Environment.ContentRootPath);
 builder.Configuration.AddJsonFile(settingsPath, optional: true, reloadOnChange: false).AddEnvironmentVariables();
 builder.Logging.ClearProviders();
@@ -31,7 +32,7 @@ builder.Services.AddSingleton<ITemplateRepository>(sp => sp.GetRequiredService<P
 builder.Services.AddSingleton(sp => new S3ImageStore(sp.GetRequiredService<IAmazonS3>(), builder.Configuration["Storage:Bucket"] ?? "templates", sp.GetRequiredService<ILogger<S3ImageStore>>()));
 builder.Services.AddSingleton<IImageStore>(sp => sp.GetRequiredService<S3ImageStore>());
 builder.Services.AddSingleton<ITemplateValidator, TemplateValidator>();
-builder.Services.AddSingleton<IImageNormalizer, SkiaImageNormalizer>();
+builder.Services.AddSingleton<IImageNormalizer, PngImageNormalizer>();
 builder.Services.AddSingleton<ITemplateService, TemplateService>();
 builder.Services.AddHostedService<StorageWorker>();
 var app = builder.Build();

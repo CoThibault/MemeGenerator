@@ -7,4 +7,5 @@
     <PackageReference Include="Testcontainers.PostgreSql" Version="4.16.0" />
     <ProjectReference Include="../../src/MemeGenerator.Storage/MemeGenerator.Storage.csproj" />
   </ItemGroup>
-</Project>
+<ItemGroup><None Include="../Fixtures/coral.png" Link="coral.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>
+

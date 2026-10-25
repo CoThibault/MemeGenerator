@@ -5,7 +5,7 @@ using MemeGenerator.Core;
 using MemeGenerator.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
-using SkiaSharp;
+using StbImageSharp;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -31,26 +31,38 @@ public sealed class TemplateChainTests
         var images = new S3ImageStore(s3, "templates", NullLogger<S3ImageStore>.Instance);
         await repository.InitializeAsync(CancellationToken.None).ConfigureAwait(true);
         await images.InitializeAsync(CancellationToken.None).ConfigureAwait(true);
-        var sut = new TemplateService(new TemplateValidator(), new SkiaImageNormalizer(new()), repository, images);
-        using var bitmap = new SKBitmap(800, 400);
-        bitmap.Erase(SKColors.Coral);
-        using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        var sut = new TemplateService(new TemplateValidator(), new PngImageNormalizer(new()), repository, images);
+        var encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "coral.png")).ConfigureAwait(true);
         var input = new TemplateInputModel("Integration", new[] { new ZoneModel("Caption", 0.1, 0.1, 0.8, 0.3) });
 
         // Act: exercise the full chain with real intermediate components.
-        var created = await sut.SaveAsync(null, input, encoded.ToArray(), CancellationToken.None).ConfigureAwait(true);
+        var created = await sut.SaveAsync(null, input, encoded, CancellationToken.None).ConfigureAwait(true);
         var read = await repository.GetAsync(created.Value!.Id, CancellationToken.None).ConfigureAwait(true);
         using var stored = await s3.GetObjectAsync("templates", read!.ObjectKey).ConfigureAwait(true);
         using var bytes = new MemoryStream();
         await stored.ResponseStream.CopyToAsync(bytes).ConfigureAwait(true);
-        using var normalized = SKBitmap.Decode(bytes.ToArray());
+        var normalized = ImageResult.FromMemory(bytes.ToArray());
         var edited = await sut.SaveAsync(read.Id, input with { Name = "Edited" }, null, CancellationToken.None).ConfigureAwait(true);
         var listed = await repository.ListAsync("Edited", 1, CancellationToken.None).ConfigureAwait(true);
+        var replacement = await sut.SaveAsync(read.Id, input with { Name = "Replaced" }, encoded, CancellationToken.None).ConfigureAwait(true);
+        // Age the registry only in this disposable database, then exercise real orphan reclamation.
+        await using var age = source.CreateCommand("UPDATE image_objects SET created_at=now()-interval '2 hours'");
+        await age.ExecuteNonQueryAsync().ConfigureAwait(true);
+        await sut.CleanupAsync(CancellationToken.None).ConfigureAwait(true);
+        using var retained = await s3.GetObjectAsync("templates", replacement.Value!.ObjectKey).ConfigureAwait(true);
+        var removedObject = await Record.ExceptionAsync(async () =>
+        {
+            using var old = await s3.GetObjectAsync("templates", read.ObjectKey).ConfigureAwait(true);
+        }).ConfigureAwait(true);
         var deleted = await sut.DeleteAsync(read.Id, CancellationToken.None).ConfigureAwait(true);
 
         // Assert: the persisted lifecycle has preserved image dimensions and the ordered definition.
         Assert.True(created.Error is null && read.Zones.Length == 1 && normalized.Width == 500 && normalized.Height == 250
-            && edited.Value!.ObjectKey == read.ObjectKey && listed.Total == 1 && deleted);
+            && edited.Value!.ObjectKey == read.ObjectKey && listed.Total == 1 && deleted
+            && replacement.Value.ObjectKey != read.ObjectKey && retained.HttpStatusCode == System.Net.HttpStatusCode.OK
+            && removedObject is AmazonS3Exception { StatusCode: System.Net.HttpStatusCode.NotFound });
     }
 }
+
+
 
