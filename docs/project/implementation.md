@@ -7,7 +7,7 @@ Approved on 25 October 2026. This document supplements the product requirements;
 - Create, search, paginate, rename, edit zones, replace images (resetting zones), and delete templates with confirmation. Zones have labels and order, without saved meme text.
 - Accept static JPEG, PNG and WebP up to 10 MiB and 20 megapixels. Generated PNG output has a maximum long edge of 500 pixels, never enlarged. Offer download alongside clipboard copy.
 - Use English default .resx resources and French translations. Detect browser language initially and persist explicit language/theme choices.
-- Provide a common solution and shared Rider 2026.2.1 configurations for a complete container stack and host debugging with container dependencies.
+- Provide a common solution and a single Docker Compose startup path. Compose owns local configuration initialization, storage readiness, and complete application startup; Rider launch configurations and the host-debug override have been removed at the user's request.
 - Reference image supplied by the user is visual guidance only; it is not redistributed or seeded.
 - Local commits are authorized; push, merge and publication are not. The user reviews every change.
 
@@ -23,7 +23,7 @@ All mutations and cleanup share a PostgreSQL advisory lock. Immutable object key
 
 SkiaSharp and its native dependency license exception were rejected. The final implementation uses browser-native JPEG/PNG/static-WebP decoding and resizing, then sends a bounded static PNG to the API. The server independently checks PNG chunk boundaries/checksums, animation markers and dimensions before decoding with StbImageSharp 2.30.16 under its MIT alternative; System.IO.Hashing 10.0.13 supplies CRC-32. It re-encodes metadata-free RGBA PNG using .NET compression. The API therefore accepts normalized PNG only, while the UI accepts the three source formats. Original full-resolution images are not retained. Browser pixel-limit validation happens after browser decoding; the server rejects dimensions above 500 before decoding untrusted input.
 
-Use of Rider by the agent was revoked. Shared launch configurations remain supplied for the user's manual use, but final IDE launch/debug validation is explicitly pending. No further IDE interaction is authorized by this delivery.
+Application startup no longer depends on Rider or PowerShell launch scripts. Rider remains available for editing, building, and testing the solution.
 
 The schema has separate image-object registry, template and ordered text-zone tables. Browser adapters carry editable captions, selection and status; these do not become persistence columns or API DTO fields. API contracts are in a separate project. The frontend service delegates HTTP operations to its dedicated API client.
 

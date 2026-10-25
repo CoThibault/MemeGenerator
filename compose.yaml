@@ -3,15 +3,52 @@ x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 services:
+  initialize:
+    image: postgres:18.6-alpine
+    entrypoint: /bin/sh
+    command:
+      - -ec
+      - |
+        mkdir -p /local
+        new_secret() {
+          if [ ! -e "/local/$$1" ]; then
+            od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "/local/$$1"
+          fi
+          test -f "/local/$$1" && test -s "/local/$$1"
+        }
+        new_secret database-password.txt
+        new_secret s3-access-key.txt
+        new_secret s3-secret-key.txt
+        password=$$(cat /local/database-password.txt)
+        access=$$(cat /local/s3-access-key.txt)
+        secret=$$(cat /local/s3-secret-key.txt)
+        if [ ! -e /local/s3.json ]; then
+          printf '{"identities":[{"name":"application","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}\n' "$$access" "$$secret" > /local/s3.json
+        fi
+        if [ ! -e /local/settings.json ]; then
+          printf '{"ConnectionStrings":{"Database":"Host=postgres;Port=5432;Database=memes;Username=memes;Password=%s;Timeout=15;Command Timeout=30"},"Storage":{"Endpoint":"http://seaweed:8333","AccessKey":"%s","SecretKey":"%s","Bucket":"templates"}}\n' "$$password" "$$access" "$$secret" > /local/settings.json
+        fi
+        test -s /local/s3.json
+        test -s /local/settings.json
+        cp /local/database-password.txt /database/database-password
+        cp /local/s3.json /storage/s3-config
+        cp /local/settings.json /application/app-settings
+        chmod 644 /database/database-password /storage/s3-config /application/app-settings
+        echo 'Local configuration is ready. Existing files were preserved.'
+    volumes: ["./LOCAL:/local", "database-config:/database", "storage-config:/storage", "server-config:/application"]
+    network_mode: none
+    restart: "no"
+    logging: *logging
   postgres:
     image: postgres:18.6-alpine
     environment:
       POSTGRES_DB: memes
       POSTGRES_USER: memes
       POSTGRES_PASSWORD_FILE: /run/secrets/database-password
-    secrets: [database-password]
-    volumes: [postgres-data:/var/lib/postgresql]
+    volumes: [postgres-data:/var/lib/postgresql, "database-config:/run/secrets:ro"]
     networks: [storage]
+    depends_on:
+      initialize: { condition: service_completed_successfully }
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U memes -d memes"]
       interval: 3s
@@ -21,9 +58,10 @@ services:
   seaweed:
     image: chrislusf/seaweedfs:4.50
     command: [server, "-dir=/data", "-ip=seaweed", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=64", "-filer", "-s3", "-s3.config=/run/secrets/s3-config"]
-    secrets: [s3-config]
-    volumes: [seaweed-data:/data, "./infra/filer.toml:/etc/seaweedfs/filer.toml:ro"]
+    volumes: [seaweed-data:/data, "./infra/filer.toml:/etc/seaweedfs/filer.toml:ro", "storage-config:/run/secrets:ro"]
     networks: [storage]
+    depends_on:
+      initialize: { condition: service_completed_successfully }
     healthcheck:
       test: [CMD-SHELL, "wget -q -O /dev/null http://localhost:9333/cluster/status"]
       interval: 3s
@@ -31,14 +69,13 @@ services:
       retries: 30
     logging: *logging
   server:
-    profiles: [full]
     build: .
     environment:
       ASPNETCORE_URLS: http://+:8080
       MEME_SETTINGS_FILE: /run/secrets/app-settings
       Database__Host: postgres
       Storage__Endpoint: http://seaweed:8333
-    secrets: [app-settings]
+    volumes: ["server-config:/run/secrets:ro"]
     networks: [storage]
     depends_on:
       postgres: { condition: service_healthy }
@@ -47,17 +84,22 @@ services:
   caddy:
     image: caddy:2.11.7-alpine
     environment:
-      APP_UPSTREAM: ${APP_UPSTREAM:-server:8080}
+      APP_UPSTREAM: server:8080
       MEME_HOST: ${MEME_HOST:-localhost}
       MEME_HTTPS_PORT: ${MEME_HTTPS_PORT:-8443}
     ports:
       - "${MEME_BIND:-127.0.0.1}:${MEME_PORT:-8080}:80"
       - "${MEME_BIND:-127.0.0.1}:${MEME_HTTPS_PORT:-8443}:${MEME_HTTPS_PORT:-8443}"
     volumes: ["./infra/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data", "caddy-config:/config"]
-    extra_hosts: ["host.docker.internal:host-gateway"]
     networks: [storage, edge]
     depends_on:
       seaweed: { condition: service_healthy }
+      server: { condition: service_started }
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://server:8080/health"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
     logging: *logging
 networks:
   storage: { internal: true }
@@ -67,8 +109,7 @@ volumes:
   seaweed-data:
   caddy-data:
   caddy-config:
-secrets:
-  database-password: { file: ./LOCAL/database-password.txt }
-  s3-config: { file: ./LOCAL/s3.json }
-  app-settings: { file: ./LOCAL/settings.json }
+  database-config:
+  storage-config:
+  server-config:
 

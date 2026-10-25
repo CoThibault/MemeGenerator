@@ -63,6 +63,16 @@ The local database contains synthetic test templates from the smoke checks; they
 - Full solution build succeeded with zero warnings and errors; all 40 unit tests passed. The C#/Razor diff preserves all non-whitespace content.
 - Integration tests and browser checks were not rerun for this whitespace-only change. Changes are committed locally for human review, without push or merge.
 
+## Compose-only startup verification (25 October 2026)
+
+- Removed shared Rider run configurations, launchSettings profiles, the host-debug override, and the two PowerShell startup/initialization scripts. Removed the four matching configurations from the local ignored Rider workspace; that local cleanup is not part of the Git commit. Solution build configurations and the separate stylesheet build script remain.
+- Validated Compose configuration and built the full Release container image. `docker compose up -d --build --wait` completed successfully with the existing volumes.
+- Verified the final configuration with the existing installation and a separate clean Compose project without any pre-existing local secrets. The initializer completed before storage startup; all readiness checks passed.
+- Restarted the clean installation and compared generated-file hashes. Also compared the existing installation's five configuration/credential files before and after migration: all were unchanged.
+- HTTPS `/health` returned ready on both installations with certificate validation enabled; the existing frontend returned HTTP 200. No browser trust-store changes or interactive browser/IDE tests were performed.
+- Copied the existing local Compose environment file to the ignored root `.env` only because it did not already exist. Existing data volumes were retained. Removed only the disposable verification projects and their volumes after testing; the main stack remains running.
+- No C# application behavior changed; unit and Testcontainers suites were not rerun. Changes are committed locally for human review, with no push or merge.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.

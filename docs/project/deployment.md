@@ -8,21 +8,21 @@ The local Compose environment is implemented. Production hosting, TLS domain, ex
 
 ## Networking and storage
 
-The full stack publishes only Caddy: HTTPS on 127.0.0.1:8443 and HTTP-to-HTTPS redirects on 127.0.0.1:8080. TLS terminates at Caddy; internal .NET, PostgreSQL and SeaweedFS traffic remains unchanged on the private Docker network. Certificate trust and address configuration are documented in [HTTPS](../../README.md#https). PostgreSQL, S3 and filer interfaces use the internal `storage` network. Caddy also has an edge network. The debug override adds loopback PostgreSQL/S3 ports and routes Caddy to the host .NET process; do not deploy that override on a shared server.
+The full stack publishes only Caddy: HTTPS on 127.0.0.1:8443 and HTTP-to-HTTPS redirects on 127.0.0.1:8080. TLS terminates at Caddy; internal .NET, PostgreSQL and SeaweedFS traffic remains unchanged on the private Docker network. Certificate trust and address configuration are documented in [HTTPS](../../README.md#https). PostgreSQL, S3 and filer interfaces use the internal `storage` network. Caddy also has an edge network. There is no host-debug override or published database/S3 port.
 
 Caddy forwards only GET/HEAD `/images/{32-lowercase-hex}.png` without query parameters to the filer bucket. Other `/images` paths are rejected. Metadata/API/frontend requests go to .NET. The S3 bucket name is `templates`; change the server setting and Caddy route together if customizing it.
 
-Named volumes retain PostgreSQL at `/var/lib/postgresql`, SeaweedFS data **and filer metadata** at `/data` (LevelDB2 configured in `infra/filer.toml`), and Caddy data/configuration. Never remove volumes to fix an application startup problem. JSON container logs rotate at three 10 MiB files. The startup script waits for storage initialization and `/health`; the health endpoint indicates completed startup, not continuous dependency monitoring.
+Named volumes retain PostgreSQL at `/var/lib/postgresql`, SeaweedFS data **and filer metadata** at `/data` (LevelDB2 configured in `infra/filer.toml`), and Caddy data/configuration. Never remove volumes to fix an application startup problem. JSON container logs rotate at three 10 MiB files. Compose waits for the one-shot configuration initializer, storage health checks, and Caddy's internal probe of the server `/health` endpoint; the health endpoint indicates completed startup, not continuous dependency monitoring.
 
-See [configuration and secrets](../../README.md#configuration-and-secrets) for actual generated files and runtime overrides. Production can inject equivalent runtime settings through environment variables or mounted secrets. Containers contain no local secrets. The full application runs under the Microsoft runtime image's unprivileged application user.
+See [configuration and secrets](../../README.md#configuration-and-secrets) for actual generated files and runtime overrides. Production can inject equivalent runtime settings through environment variables or mounted secrets. Container images contain no local secrets; service-specific configuration volumes are populated at startup from `LOCAL/`. The full application runs under the Microsoft runtime image's unprivileged application user.
 
 ## Backup and recovery
 
 Back up PostgreSQL and SeaweedFS together while writes and the cleanup worker are stopped. An independent live copy of just one store is not a consistent application backup. For this first local version, use an offline volume backup:
 
-1. Stop any host debugger/server. Stop the complete Compose stack without removing volumes: `docker compose --env-file LOCAL/compose.env --profile full stop`.
-2. Archive the complete `memegenerator_postgres-data` and `memegenerator_seaweed-data` volumes using Docker Desktop volume export or a trusted volume-backup tool. Preserve Unix ownership/permissions. Also copy the matching `LOCAL` configuration into protected backup storage. Never send secrets to source control. Include Caddy data/config volumes if they contain production certificates.
-3. Record the image tags, application commit, archive checksums and date with the backup. Start the stack again using `scripts/Start-Local.ps1`.
+1. Stop any host debugger/server. Stop the complete Compose stack without removing volumes: `docker compose stop`.
+2. Archive the complete `memegenerator_postgres-data` and `memegenerator_seaweed-data` volumes using Docker Desktop volume export or a trusted volume-backup tool. Preserve Unix ownership/permissions. Also copy the matching `.env` and `LOCAL` configuration into protected backup storage. Never send secrets to source control. Include Caddy data/config volumes if they contain production certificates.
+3. Record the image tags, application commit, archive checksums and date with the backup. Start the stack again using `docker compose up -d --build --wait`.
 4. To rehearse recovery, use a separate machine or an isolated Compose project and **new empty volumes**; keep the originals intact. Import both archives, restore their matching protected configuration, and use the same PostgreSQL major version and SeaweedFS version. For another Compose project, override the top-level project name (`docker compose -p memegenerator-restore ...`) and use a different Caddy port.
 5. Start storage first, then the application. Verify template count, names and ordered zone geometry; fetch their images; create a temporary template, compose/copy a meme, replace its image and delete it. Only switch real traffic after that rehearsal succeeds.
 

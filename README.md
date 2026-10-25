@@ -4,23 +4,23 @@ A usable .NET 10 / Blazor WebAssembly meme studio: create reusable templates, dr
 
 ## Start locally
 
-Prerequisites: Docker Desktop with Linux containers, Windows PowerShell 5.1 or PowerShell 7, and Windows curl.exe. Host development additionally uses the installed **.NET SDK 10.0.100**, pinned by `global.json`. No Node/npm installation is required.
+Prerequisites: Docker with Compose v2 and Linux containers (Docker Desktop on Windows). Building or testing .NET outside Docker additionally uses SDK **10.0.100**, pinned by `global.json`. No PowerShell script or Node/npm installation is required to start the application.
 
 From the repository directory:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Local.ps1
+docker compose up -d --build --wait
 ```
 
-Open **https://localhost:8443**. The first run generates ignored local secrets, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
+Open **https://localhost:8443**. Compose generates missing secrets under ignored `LOCAL/`, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
 
 ```powershell
 # Stop without deleting persistent data:
-docker compose --env-file LOCAL/compose.env --profile full down
+docker compose down
 # Start again:
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Local.ps1
+docker compose up -d --build --wait
 # Diagnostics:
-docker compose --env-file LOCAL/compose.env --profile full logs --tail 100 server
+docker compose logs --tail 100 server
 ```
 
 Do not use `down -v` on data you want to keep. See [backup and recovery](docs/project/deployment.md#backup-and-recovery).
@@ -29,17 +29,18 @@ Do not use `down -v` on data you want to keep. See [backup and recovery](docs/pr
 
 Caddy serves the frontend, API and images over the same HTTPS origin. HTTP on port 8080 only redirects to the configured HTTPS origin, preserving the path, query and request method. Open HTTPS directly when sending data. Internal container traffic remains on the private Docker network without additional TLS.
 
-For localhost, Caddy creates and renews a local certificate. Its authority persists in the `caddy-data` volume. The startup script exports only its public root certificate to `LOCAL/caddy-root.crt` and checks HTTPS with that certificate, without disabling certificate validation. For the local CA only, curl tolerates unavailable revocation information because Caddy does not publish a revocation endpoint; certificate-chain and hostname checks remain enabled. It does not change Windows trust automatically. After the first startup, trust this installation's root for your Windows user:
+For localhost, Caddy creates and renews a local certificate. Its authority persists in the `caddy-data` volume. Compose waits for the application health endpoint through the private network; this does not verify browser certificate trust. After the first startup, export only the public root certificate and trust this installation's root for your Windows user:
 
 ```powershell
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt LOCAL/caddy-root.crt
 Import-Certificate -FilePath LOCAL/caddy-root.crt -CertStoreLocation Cert:\CurrentUser\Root
 ```
 
 Restart the browser if necessary, then open **https://localhost:8443**. Browsers with a separate certificate store also need this root imported. Do not bypass browser certificate errors or distribute Caddy's private CA keys. Recreating the Caddy data volume creates a different authority and requires replacing the trusted root.
 
-Customize `MEME_HOST` (hostname only), `MEME_HTTPS_PORT`, `MEME_PORT` (HTTP port) and `MEME_BIND` in `LOCAL/compose.env`. Existing files need no migration: missing keys default to localhost and 8443. Shell environment variables take precedence. The IDE browser URL uses the default address; open a customized address manually.
+Customize `MEME_HOST` (hostname only), `MEME_HTTPS_PORT`, `MEME_PORT` (HTTP port) and `MEME_BIND` in an ignored `.env` file at the repository root. Missing keys use the defaults below. Shell environment variables take precedence. For an existing installation, copy `LOCAL/compose.env` to `.env` once to preserve customized addresses; alternatively pass `--env-file LOCAL/compose.env` to every Compose command.
 
-For a public deployment, set the real DNS hostname, `MEME_BIND=0.0.0.0`, `MEME_PORT=80` and `MEME_HTTPS_PORT=443`. Point DNS to the host and allow inbound ports 80/443; Caddy obtains and renews publicly trusted certificates automatically. For private network names, provision a certificate trusted by all client devices or distribute the local Caddy root through your organization's trust process. The automatic root export in the startup script is limited to localhost; other names use the host's normal certificate trust for readiness checks. See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) for certificate requirements.
+For a public deployment, set the real DNS hostname, `MEME_BIND=0.0.0.0`, `MEME_PORT=80` and `MEME_HTTPS_PORT=443`. Point DNS to the host and allow inbound ports 80/443; Caddy obtains and renews publicly trusted certificates automatically. For private network names, provision a certificate trusted by all client devices or distribute the local Caddy root through your organization's trust process. See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) for certificate requirements.
 
 ## Try the complete workflow
 
@@ -53,34 +54,19 @@ Impact is used when installed on the device. A visible warning indicates the sys
 
 ## Solution and Rider
 
-Open `MemeGenerator.sln`. Shared run configurations target Rider 2026.2.1:
-
-- **MemeGenerator - Containers** runs the complete container stack.
-- **MemeGenerator - Prepare storage** starts container dependencies for a host server.
-- **MemeGenerator - Debug** runs dependency preparation before building and debugging the server; open https://localhost:8443 through Caddy.
-
-Rider itself was not used for final validation, following the user's withdrawal of that permission. The underlying PowerShell launch scripts and the host/server and container paths were exercised independently. Configuration discovery and debugger attachment remain a manual IDE check.
-
-Equivalent host debugging without an IDE:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Local.ps1 -DebugDependencies
-dotnet run --project src/MemeGenerator.Server --launch-profile MemeGenerator
-```
-
-Stop the host process before returning to the full container configuration. The debug override exposes PostgreSQL on loopback port 54329 and S3 on loopback port 8339; the complete stack does not publish these ports.
+Open `MemeGenerator.sln` to edit, build, and test the code. Application startup is defined exclusively in `compose.yaml`; use `docker compose up -d --build --wait` from any terminal, including Rider's terminal. There are no shared Rider run configurations, launch profiles, or host-debug Compose override. Debug/Release solution build configurations remain available for compiling the code.
 
 ## Configuration and secrets
 
-`scripts/Initialize-Local.ps1` creates files under ignored `LOCAL/` only when absent. Protect this folder like a password store; it is deliberately local plaintext. Do not commit or share it.
+The one-shot `initialize` Compose service creates files under ignored `LOCAL/` only when absent, before PostgreSQL and SeaweedFS start. It reuses the pinned PostgreSQL image without network access. Existing settings and credentials are preserved. Protect this folder like a password store; it is deliberately local plaintext. Do not commit or share it.
 
 | File / setting | Purpose / default |
 | --- | --- |
-| `LOCAL/database-password.txt` | Random PostgreSQL password, supplied as a Compose secret. |
+| `LOCAL/database-password.txt` | Random PostgreSQL password, copied to its private runtime configuration volume. |
 | `LOCAL/s3-access-key.txt`, `s3-secret-key.txt` | Random storage credentials used to create the two configuration files below. |
-| `LOCAL/s3.json` | SeaweedFS S3 identity configuration; runtime secret mount. |
+| `LOCAL/s3.json` | SeaweedFS S3 identity configuration; copied to its private runtime configuration volume. |
 | `LOCAL/settings.json` | `ConnectionStrings:Database` and `Storage:Endpoint`, `AccessKey`, `SecretKey`, `Bucket`. Loaded only by the server. |
-| `LOCAL/compose.env` | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080` (HTTP redirect), `MEME_HOST=localhost`, `MEME_HTTPS_PORT=8443`. Existing files use these defaults for missing keys. |
+| `.env` (optional, repository root) | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080` (HTTP redirect), `MEME_HOST=localhost`, `MEME_HTTPS_PORT=8443`. Existing files use these defaults for missing keys. |
 | `MEME_SETTINGS_FILE` | Override the server JSON settings file path. |
 | `Database__Host` | Container-only host override; switches PostgreSQL to port 5432. |
 | `Storage__Endpoint` | Overrides the endpoint; full stack uses `http://seaweed:8333`. |
@@ -88,7 +74,7 @@ Stop the host process before returning to the full container configuration. The 
 
 Environment variables override JSON; use double underscores for nested keys. Keep the `templates` bucket aligned with `infra/Caddyfile` if customizing it. Updating source credential files does not regenerate existing settings or rotate an initialized database password. Coordinate rotation across the database, S3 identity and server settings.
 
-The source/image build context excludes `LOCAL/`. Secrets are mounted at runtime, never bundled into WASM or the server image. JSON logs rotate at 3 files of 10 MiB per container. Unexpected API failures return a reference for server logs without exposing exception details.
+The source/image build context excludes `LOCAL/`. The initializer copies each service's configuration into a separate named volume, mounted read-only by that service. These runtime volumes contain secrets and must be protected like `LOCAL/`; they can be reconstructed from that folder. Secrets are never bundled into WASM or the server image. JSON logs rotate at 3 files of 10 MiB per container. Unexpected API failures return a reference for server logs without exposing exception details.
 
 ## Build and verification
 
