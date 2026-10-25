@@ -7,7 +7,7 @@ Approved on 25 October 2026. This document supplements the product requirements;
 - Create, search, paginate, rename, edit zones, replace images (resetting zones), and delete templates with confirmation. Zones have labels and order, without saved meme text.
 - Accept static JPEG, PNG and WebP up to 10 MiB and 20 megapixels. Generated PNG output has a maximum long edge of 500 pixels, never enlarged. Offer download alongside clipboard copy.
 - Use English default .resx resources and French translations. Detect browser language initially and persist explicit language/theme choices.
-- Provide a common solution and a single Docker Compose startup path. Compose owns local configuration initialization, storage readiness, and complete application startup; Rider launch configurations and the host-debug override have been removed at the user's request.
+- Provide a common solution and a single Docker Compose startup path. Compose owns local configuration initialization, storage readiness, and complete application startup. A shared native Rider Docker Compose configuration delegates to that file; legacy .NET launch profiles, PowerShell startup scripts, and the host-debug override remain removed.
 - Reference image supplied by the user is visual guidance only; it is not redistributed or seeded.
 - Local commits are authorized; push, merge and publication are not. The user reviews every change.
 

@@ -54,7 +54,9 @@ Impact is used when installed on the device. A visible warning indicates the sys
 
 ## Solution and Rider
 
-Open `MemeGenerator.sln` to edit, build, and test the code. Application startup is defined exclusively in `compose.yaml`; use `docker compose up -d --build --wait` from any terminal, including Rider's terminal. There are no shared Rider run configurations, launch profiles, or host-debug Compose override. Debug/Release solution build configurations remain available for compiling the code.
+Open `MemeGenerator.sln` to edit, build, and test the code. Select the shared **MemeGenerator - Compose** run configuration and use **Run** to build and start `compose.yaml` through Rider's native Docker Compose integration. It uses the Docker connection named **Docker** and preserves named volumes when bringing the stack down. This configuration does not refer to a .NET launch profile or a PowerShell script. See [Rider's Docker Compose documentation](https://www.jetbrains.com/help/rider/Docker-compose_run_configuration.html).
+
+Application startup remains defined in `compose.yaml`; the equivalent terminal command is `docker compose up -d --build --wait`. There is no host-debug Compose override. Debug/Release solution build configurations remain available for compiling the code.
 
 ## Configuration and secrets
 

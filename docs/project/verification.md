@@ -73,6 +73,12 @@ The local database contains synthetic test templates from the smoke checks; they
 - Copied the existing local Compose environment file to the ignored root `.env` only because it did not already exist. Existing data volumes were retained. Removed only the disposable verification projects and their volumes after testing; the main stack remains running.
 - No C# application behavior changed; unit and Testcontainers suites were not rerun. Changes are committed locally for human review, with no push or merge.
 
+## Native Rider Compose configuration (25 October 2026)
+
+- Added the shared `MemeGenerator - Compose` Docker Compose run configuration, targeting `compose.yaml`, with image rebuilding enabled and volume deletion disabled. It references the existing local Docker connection named `Docker`.
+- Selected this configuration in the ignored local Rider workspace. The configuration has no .NET launch-profile or PowerShell dependency.
+- Parsed the configuration XML and validated the target with `docker compose config --quiet`. No containers were started, and no application code changed. Recognition in the running Rider UI and an IDE-initiated launch remain unverified.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.
