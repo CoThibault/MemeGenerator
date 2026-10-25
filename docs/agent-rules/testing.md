@@ -10,6 +10,8 @@ Aim for roughly 70–80% meaningful functional coverage as guidance, not an abso
 
 ## Structure and names
 
+Follow the [C# accessibility rules](csharp.md#accessibility) for test access to production types and generated mocks. Test classes and test methods remain public when required by the test framework (including the current xUnit v2 discovery/analyzer contract); this does not justify public production types.
+
 Use Arrange, Act, Assert blocks. Keep common dependencies, mocks, the service under test, default data, and common setup in instance fields and the test-class constructor. Keep scenario-specific setup in the test body and make decisive inputs visible there. xUnit creates a fresh test-class instance per test; do not accidentally share mutable mocks through fixtures.
 
 Name classes `ComponentUnderTestTests`. The field containing the service under test is always `_sut`. Do not add XML descriptions to test classes, constructors, or test methods; this is the exception to production XML documentation.

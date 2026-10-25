@@ -41,6 +41,15 @@ The local database contains synthetic test templates from the smoke checks; they
 - No root certificate was installed into Windows/browser trust. Browser trust installation, the host-debug launch, customized ports and public-domain certificate issuance remain unverified for this change. Existing storage integration tests were not rerun because the storage chain was unchanged.
 - No commit, push or merge was performed; changes await the user's review.
 
+## Accessibility change verification (25 October 2026)
+
+- Full solution build with `dotnet build MemeGenerator.sln --no-restore` succeeded with zero warnings and errors.
+- All 40 unit tests and the real PostgreSQL/SeaweedFS integration test passed. The existing browser callback tests now inspect the interop reference without naming the private nested callback type.
+- Client internals are accessible to the unit-test assembly and NSubstitute's generated proxy assembly. Server-local types are internal; the storage mapping method and nested lease constructor use public accessibility bounded by their containing types.
+- Core and Storage types consumed by the server, and shared DTO contracts, retain their required public visibility. xUnit v2 requires public test classes (`xUnit1000`). Razor-generated component visibility is controlled by the framework.
+- No browser smoke test or Release publication was performed for this change; unit tests exercise mocked JavaScript interop, not browser execution.
+- Changes are committed locally for human review; no push or merge is included.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.

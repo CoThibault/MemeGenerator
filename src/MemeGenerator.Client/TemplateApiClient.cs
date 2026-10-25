@@ -5,7 +5,7 @@ using MemeGenerator.Contracts;
 namespace MemeGenerator.Client;
 
 /// <summary>Owns HTTP transport and API contract mapping.</summary>
-public interface ITemplateApiClient
+internal interface ITemplateApiClient
 {
     /// <summary>Reads a catalogue page.</summary>
     /// <param name="search">Name query.</param>
@@ -27,7 +27,7 @@ public interface ITemplateApiClient
 }
 
 /// <inheritdoc />
-public sealed class TemplateApiClient : ITemplateApiClient
+internal sealed class TemplateApiClient : ITemplateApiClient
 {
     private readonly HttpClient _http;
     /// <summary>Creates the dedicated API transport.</summary>

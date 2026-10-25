@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MemeGenerator.Server;
 
 /// <summary>Produces stable API errors without exposing exception details.</summary>
-public static class ApiErrors
+internal static class ApiErrors
 {
     /// <summary>Creates a functional Problem Details response.</summary>
     /// <param name="code">Stable localizable error code.</param>
@@ -17,7 +17,7 @@ public static class ApiErrors
 }
 
 /// <summary>Logs unexpected failures once and writes sanitized Problem Details.</summary>
-public sealed class ApiExceptionHandler : IExceptionHandler
+internal sealed class ApiExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<ApiExceptionHandler> _logger;
     /// <summary>Creates the central handler.</summary>

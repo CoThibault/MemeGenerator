@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Forms;
 namespace MemeGenerator.Client;
 
 /// <summary>Coordinates catalogue, upload and browser rendering actions.</summary>
-public interface IStudioService
+internal interface IStudioService
 {
     /// <summary>Searches the shared catalogue.</summary>
     /// <param name="search">Template name query.</param>
@@ -52,7 +52,7 @@ public interface IStudioService
 }
 
 /// <inheritdoc />
-public sealed class StudioService : IStudioService
+internal sealed class StudioService : IStudioService
 {
     private readonly ITemplateApiClient _api;
     private readonly IStudioBrowser _browser;

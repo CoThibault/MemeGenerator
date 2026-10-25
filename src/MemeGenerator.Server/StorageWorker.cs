@@ -4,7 +4,7 @@ using MemeGenerator.Storage;
 namespace MemeGenerator.Server;
 
 /// <summary>Initializes storage and periodically reclaims confirmed orphan objects.</summary>
-public sealed class StorageWorker : BackgroundService
+internal sealed class StorageWorker : BackgroundService
 {
     private readonly ITemplateService _service;
     private readonly PostgresTemplateRepository _repository;

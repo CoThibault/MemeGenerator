@@ -9,4 +9,8 @@
     <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.13" />
     <ProjectReference Include="../MemeGenerator.Contracts/MemeGenerator.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MemeGenerator.UnitTests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
 </Project>

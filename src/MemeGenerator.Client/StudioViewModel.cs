@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 namespace MemeGenerator.Client;
 
 /// <summary>Owns the catalogue, template editor and composition presentation state.</summary>
-public sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
+internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
 {
     private readonly IStudioService _service;
     private readonly CancellationTokenSource _lifetime = new();

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MemeGenerator.Server;
 
 /// <summary>Binds template HTTP requests to application contracts.</summary>
-public static class TemplateEndpoints
+internal static class TemplateEndpoints
 {
     /// <summary>Registers the template API.</summary>
     /// <param name="app">Endpoint route builder.</param>

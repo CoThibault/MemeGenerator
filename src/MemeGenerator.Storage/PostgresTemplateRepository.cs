@@ -188,7 +188,7 @@ public sealed class PostgresTemplateRepository : ITemplateRepository
         /// <summary>Takes ownership of the lock transaction and its connection.</summary>
         /// <param name="connection">Lock connection.</param>
         /// <param name="transaction">Lock transaction.</param>
-        internal MutationLease(NpgsqlConnection connection, NpgsqlTransaction transaction)
+        public MutationLease(NpgsqlConnection connection, NpgsqlTransaction transaction)
         {
             _connection = connection;
             _transaction = transaction;

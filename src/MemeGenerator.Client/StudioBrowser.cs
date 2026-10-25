@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 namespace MemeGenerator.Client;
 
 /// <summary>Provides native browser image, canvas and preference operations.</summary>
-public interface IStudioBrowser
+internal interface IStudioBrowser
 {
     /// <summary>Normalizes selected image bytes to a bounded PNG preview.</summary>
     /// <param name="bytes">Original encoded image.</param>
@@ -33,7 +33,7 @@ public interface IStudioBrowser
 }
 
 /// <inheritdoc />
-public sealed class StudioBrowser : IStudioBrowser, IDisposable
+internal sealed class StudioBrowser : IStudioBrowser, IDisposable
 {
     private readonly IJSRuntime _javascript;
     private readonly CanvasCallback _callback = new();
@@ -84,7 +84,7 @@ public sealed class StudioBrowser : IStudioBrowser, IDisposable
     }
 
     /// <summary>Adapts native canvas callbacks to presentation events.</summary>
-    public sealed class CanvasCallback
+    private sealed class CanvasCallback
     {
         /// <summary>Gets or sets the current canvas event recipient.</summary>
         public IStudioCanvasEvents? Handler { get; set; }
@@ -103,4 +103,4 @@ public sealed class StudioBrowser : IStudioBrowser, IDisposable
 /// <summary>Transfers a browser-normalized PNG or a stable validation error.</summary>
 /// <param name="DataUrl">The normalized PNG data URL.</param>
 /// <param name="Error">The validation error code.</param>
-public sealed record NormalizedUpload(string? DataUrl, string? Error);
+internal sealed record NormalizedUpload(string? DataUrl, string? Error);

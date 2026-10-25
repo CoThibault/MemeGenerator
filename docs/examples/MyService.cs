@@ -8,18 +8,18 @@ namespace ReferenceExamples;
 /// Represents valid internal data supplied to an update operation.
 /// </summary>
 /// <param name="Value">The value to prepare and persist.</param>
-public sealed record MyModel(string Value);
+internal sealed record MyModel(string Value);
 
 /// <summary>
 /// Represents the confirmed result of a repository update.
 /// </summary>
 /// <param name="Value">The value describing the confirmed result.</param>
-public sealed record MyResult(string Value);
+internal sealed record MyResult(string Value);
 
 /// <summary>
 /// Prepares already valid internal data without performing asynchronous work.
 /// </summary>
-public interface IMyDependency
+internal interface IMyDependency
 {
     /// <summary>
     /// Prepares the model for persistence.
@@ -32,7 +32,7 @@ public interface IMyDependency
 /// <summary>
 /// Persists prepared data using an asynchronous storage operation.
 /// </summary>
-public interface IMyRepository
+internal interface IMyRepository
 {
     /// <summary>
     /// Updates storage with already prepared, valid data.
@@ -47,7 +47,7 @@ public interface IMyRepository
 /// <summary>
 /// Coordinates preparation and persistence of already valid update inputs.
 /// </summary>
-public interface IMyService
+internal interface IMyService
 {
     /// <summary>
     /// Prepares the supplied model and returns the confirmed repository result.
@@ -60,7 +60,7 @@ public interface IMyService
 }
 
 /// <inheritdoc />
-public sealed class MyService : IMyService
+internal sealed class MyService : IMyService
 {
     private readonly IMyDependency _myDependency;
     private readonly IMyRepository _myRepository;

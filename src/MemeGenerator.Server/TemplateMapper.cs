@@ -4,7 +4,7 @@ using MemeGenerator.Core;
 namespace MemeGenerator.Server;
 
 /// <summary>Maps transport definitions at the API boundary.</summary>
-public static class TemplateMapper
+internal static class TemplateMapper
 {
     /// <summary>Converts an incoming transport definition.</summary>
     /// <param name="dto">The bound request.</param>

@@ -10,7 +10,7 @@ public sealed class StudioBrowserTests : IDisposable
     private readonly IJSRuntime _javascript = Substitute.For<IJSRuntime>();
     private readonly IStudioCanvasEvents _events = Substitute.For<IStudioCanvasEvents>();
     private readonly StudioBrowser _sut;
-    private DotNetObjectReference<StudioBrowser.CanvasCallback>? _reference;
+    private object? _callback;
 
     public StudioBrowserTests()
     {
@@ -18,7 +18,8 @@ public sealed class StudioBrowserTests : IDisposable
         _javascript.InvokeAsync<object?>("meme.render", Arg.Any<CancellationToken>(), Arg.Any<object?[]>())
             .Returns(call =>
             {
-                _reference = (DotNetObjectReference<StudioBrowser.CanvasCallback>)call.ArgAt<object?[]>(2)[4]!;
+                var reference = call.ArgAt<object?[]>(2)[4]!;
+                _callback = reference.GetType().GetProperty("Value")!.GetValue(reference);
                 return new ValueTask<object?>((object?)null);
             });
     }
@@ -29,7 +30,7 @@ public sealed class StudioBrowserTests : IDisposable
         // Arrange
         await _sut.RenderAsync("image.png", Array.Empty<ZoneAdapter>(), true, 0, _events);
         // Act
-        _reference!.Value.SetZone(2, 0.1, 0.2, 0.3, 0.4);
+        _callback!.GetType().GetMethod("SetZone")!.Invoke(_callback, new object[] { 2, 0.1, 0.2, 0.3, 0.4 });
         // Assert
         _events.Received().SetZone(2, 0.1, 0.2, 0.3, 0.4);
     }
@@ -77,11 +78,11 @@ public sealed class StudioBrowserTests : IDisposable
     {
         // Arrange
         await _sut.RenderAsync("image.png", Array.Empty<ZoneAdapter>(), true, 0, _events);
-        var callback = _reference!.Value;
+        var callback = _callback!;
         // Act
         _sut.Dispose();
         // Assert
-        Assert.Null(callback.Handler);
+        Assert.Null(callback.GetType().GetProperty("Handler")!.GetValue(callback));
     }
 
     public void Dispose() => _sut.Dispose();

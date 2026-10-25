@@ -1,7 +1,7 @@
 namespace MemeGenerator.Client;
 
 /// <summary>Receives completed canvas interactions without depending on browser interop.</summary>
-public interface IStudioCanvasEvents
+internal interface IStudioCanvasEvents
 {
     /// <summary>Applies the geometry from a completed pointer interaction.</summary>
     /// <param name="index">Zone index.</param>
