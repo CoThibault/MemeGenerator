@@ -130,7 +130,10 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
     /// <summary>Removes the selected text zone.</summary>
     public void RemoveZone() { Zones = Zones.Where((_, i) => i != Selected).ToArray(); Selected = Math.Max(0, Selected - 1); NeedsRender = true; }
     /// <summary>Requests a refreshed canvas after a presentation change.</summary>
-    public void Refresh() => NeedsRender = true;
+    public void Refresh()
+    {
+        NeedsRender = true;
+    }
     /// <summary>Renders the current state after the canvas element exists.</summary>
     /// <returns>Render completion.</returns>
     public async Task RenderAsync()

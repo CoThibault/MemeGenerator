@@ -96,7 +96,10 @@
 
 @code {
     /// <inheritdoc />
-    protected override void OnInitialized() => Vm.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Vm.Changed += OnChanged;
+    }
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -104,12 +107,18 @@
         if (Vm.NeedsRender) await Vm.RenderAsync().ConfigureAwait(true);
     }
     /// <summary>Refreshes presentation after a canvas interaction.</summary>
-    private void OnChanged() => StateHasChanged();
+    private void OnChanged()
+    {
+        StateHasChanged();
+    }
     /// <summary>Selects the zone whose controls should be displayed.</summary>
     /// <param name="index">Selected zone index.</param>
     private void SelectZone(int index) { Vm.Selected = index; Vm.Refresh(); }
     /// <inheritdoc />
-    public void Dispose() => Vm.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Vm.Changed -= OnChanged;
+    }
 }
 
 

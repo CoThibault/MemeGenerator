@@ -50,6 +50,13 @@ The local database contains synthetic test templates from the smoke checks; they
 - No browser smoke test or Release publication was performed for this change; unit tests exercise mocked JavaScript interop, not browser execution.
 - Changes are committed locally for human review; no push or merge is included.
 
+## Statement-body change verification (25 October 2026)
+
+- Converted expression-bodied methods and constructors to statement bodies across production C#, Razor methods, and unit tests, preserving the user's existing `StudioService.ListAsync` refactor. Documentation examples already use statement bodies.
+- Full solution build succeeded with zero warnings and errors; all 40 unit tests and the PostgreSQL/SeaweedFS integration test passed.
+- Inspected remaining expression arrows: only lambdas and a property remain, outside the [method-body rule](../agent-rules/csharp.md#method-bodies).
+- No browser smoke test or Release publication was performed for this syntax-only change. Changes are committed locally for human review, without push or merge.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.

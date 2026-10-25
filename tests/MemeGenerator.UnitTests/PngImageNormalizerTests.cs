@@ -12,7 +12,10 @@ public sealed class PngImageNormalizerTests
     private readonly PngImageNormalizer _sut;
     private readonly byte[] _png = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "coral.png"));
 
-    public PngImageNormalizerTests() => _sut = new(_limits);
+    public PngImageNormalizerTests()
+    {
+        _sut = new(_limits);
+    }
 
     [Fact]
     public void Normalize_PreservesPixels_When_PngIsValid()

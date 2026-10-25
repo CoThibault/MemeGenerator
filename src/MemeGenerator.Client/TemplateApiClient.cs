@@ -32,7 +32,10 @@ internal sealed class TemplateApiClient : ITemplateApiClient
     private readonly HttpClient _http;
     /// <summary>Creates the dedicated API transport.</summary>
     /// <param name="http">Same-origin HTTP client.</param>
-    public TemplateApiClient(HttpClient http) => _http = http;
+    public TemplateApiClient(HttpClient http)
+    {
+        _http = http;
+    }
     /// <inheritdoc />
     public async Task<ClientPageModel> ListAsync(string search, int page, CancellationToken cancellationToken)
     {
@@ -63,8 +66,11 @@ internal sealed class TemplateApiClient : ITemplateApiClient
     /// <summary>Converts public transport data to client application data.</summary>
     /// <param name="dto">Public template.</param>
     /// <returns>The client model.</returns>
-    private static ClientTemplateModel ToModelFromDto(TemplateDto dto) => new(dto.Id, dto.Name, dto.ImageUrl, dto.Width, dto.Height,
-        dto.Zones.Select(z => new ClientZoneModel(z.Label, z.X, z.Y, z.Width, z.Height)).ToArray());
+    private static ClientTemplateModel ToModelFromDto(TemplateDto dto)
+    {
+        return new(dto.Id, dto.Name, dto.ImageUrl, dto.Width, dto.Height,
+            dto.Zones.Select(z => new ClientZoneModel(z.Label, z.X, z.Y, z.Width, z.Height)).ToArray());
+    }
     /// <summary>Converts functional API errors to stable client failures.</summary>
     /// <param name="response">HTTP response.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

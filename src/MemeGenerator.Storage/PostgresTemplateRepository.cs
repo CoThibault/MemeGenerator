@@ -146,8 +146,10 @@ public sealed class PostgresTemplateRepository : ITemplateRepository
     }
 
     /// <inheritdoc />
-    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
-        await ExecuteAsync("DELETE FROM templates WHERE id=$1", cancellationToken, id).ConfigureAwait(false) > 0;
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return await ExecuteAsync("DELETE FROM templates WHERE id=$1", cancellationToken, id).ConfigureAwait(false) > 0;
+    }
 
     /// <inheritdoc />
     public async Task<string[]> FindOrphansAsync(CancellationToken cancellationToken)

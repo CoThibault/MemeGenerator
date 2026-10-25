@@ -10,7 +10,10 @@ public sealed class StudioViewModelTests : IDisposable
 {
     private readonly IStudioService _service = Substitute.For<IStudioService>();
     private readonly StudioViewModel _sut;
-    public StudioViewModelTests() => _sut = new(_service);
+    public StudioViewModelTests()
+    {
+        _sut = new(_service);
+    }
 
     [Fact]
     public async Task SaveAsync_PreservesInput_When_ServerRejectsDefinition()
@@ -71,5 +74,8 @@ public sealed class StudioViewModelTests : IDisposable
         Assert.Equal("connection", _sut.Error);
     }
 
-    public void Dispose() => _sut.Dispose();
+    public void Dispose()
+    {
+        _sut.Dispose();
+    }
 }

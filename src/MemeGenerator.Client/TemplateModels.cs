@@ -37,13 +37,22 @@ internal static class PresentationMapper
     /// <summary>Maps a catalogue model to a card.</summary>
     /// <param name="model">The internal model.</param>
     /// <returns>A presentation card.</returns>
-    public static TemplateAdapter ToAdapterFromModel(ClientTemplateModel model) => new(model.Id, model.Name, model.ImageUrl, model.Zones.Length);
+    public static TemplateAdapter ToAdapterFromModel(ClientTemplateModel model)
+    {
+        return new(model.Id, model.Name, model.ImageUrl, model.Zones.Length);
+    }
     /// <summary>Maps a zone model to editable state.</summary>
     /// <param name="model">The internal zone.</param>
     /// <returns>An editable zone.</returns>
-    public static ZoneAdapter ToAdapterFromModel(ClientZoneModel model) => new() { Label = model.Label, X = model.X, Y = model.Y, Width = model.Width, Height = model.Height };
+    public static ZoneAdapter ToAdapterFromModel(ClientZoneModel model)
+    {
+        return new() { Label = model.Label, X = model.X, Y = model.Y, Width = model.Width, Height = model.Height };
+    }
     /// <summary>Maps an editor zone to internal service data.</summary>
     /// <param name="adapter">The editable zone.</param>
     /// <returns>An internal zone.</returns>
-    public static ClientZoneModel ToModelFromAdapter(ZoneAdapter adapter) => new(adapter.Label, adapter.X, adapter.Y, adapter.Width, adapter.Height);
+    public static ClientZoneModel ToModelFromAdapter(ZoneAdapter adapter)
+    {
+        return new(adapter.Label, adapter.X, adapter.Y, adapter.Width, adapter.Height);
+    }
 }

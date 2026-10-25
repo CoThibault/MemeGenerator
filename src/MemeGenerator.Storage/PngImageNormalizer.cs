@@ -22,7 +22,10 @@ public sealed class PngImageNormalizer : IImageNormalizer
 
     /// <summary>Creates a validator for browser-normalized PNG input.</summary>
     /// <param name="limits">Configured size and dimension limits.</param>
-    public PngImageNormalizer(ImageLimits limits) => _limits = limits;
+    public PngImageNormalizer(ImageLimits limits)
+    {
+        _limits = limits;
+    }
 
     /// <inheritdoc />
     public Outcome<ImageModel> Normalize(byte[] bytes)

@@ -10,6 +10,12 @@ Keep methods small and focused. An orchestrator may perform several sequential a
 
 Validate at the entry to a chain or at an external boundary. In controlled internal code, callers fulfill contracts: do not repeat defensive null guards at every layer. Meaningful functional failures such as missing data or conflicts remain explicit; they are not redundant defensive checks.
 
+## Method bodies
+
+Every implemented method, including local functions, uses a statement body: a brace-delimited block of statements. Do not use expression-bodied methods (`=> expression`), even for a single statement or a simple forwarding call. Constructors follow the same rule. Use `return` when returning a value, and preserve existing asynchronous behavior and `ConfigureAwait` choices.
+
+This convention applies to production code, tests, C# methods in Razor files, and documentation examples. Interface signatures, abstract declarations, and other declarations without an implementation remain bodyless where required by their contract. Lambdas and properties are outside this method-body rule.
+
 ## Accessibility
 
 Top-level classes, interfaces, records, structs, and enums are `internal` by default. Use `public` only for a required exposure boundary, such as consumption from another production assembly or a framework requirement. Nested types are `private` by default; widen their accessibility only when required. Only nested types can be `private`.

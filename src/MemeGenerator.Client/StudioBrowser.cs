@@ -48,10 +48,15 @@ internal sealed class StudioBrowser : IStudioBrowser, IDisposable
     }
 
     /// <inheritdoc />
-    public async Task<NormalizedUpload> NormalizeAsync(byte[] bytes, CancellationToken cancellationToken) =>
-        await InvokeAsync<NormalizedUpload>("meme.normalizeUpload", "connection", cancellationToken, bytes).ConfigureAwait(false);
+    public async Task<NormalizedUpload> NormalizeAsync(byte[] bytes, CancellationToken cancellationToken)
+    {
+        return await InvokeAsync<NormalizedUpload>("meme.normalizeUpload", "connection", cancellationToken, bytes).ConfigureAwait(false);
+    }
     /// <inheritdoc />
-    public async Task<string[]> InitializeAsync() => await InvokeAsync<string[]>("meme.initialize", "connection", CancellationToken.None).ConfigureAwait(false);
+    public async Task<string[]> InitializeAsync()
+    {
+        return await InvokeAsync<string[]>("meme.initialize", "connection", CancellationToken.None).ConfigureAwait(false);
+    }
     /// <inheritdoc />
     public async Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, IStudioCanvasEvents callback)
     {
@@ -59,9 +64,15 @@ internal sealed class StudioBrowser : IStudioBrowser, IDisposable
         await InvokeAsync<object?>("meme.render", "image_format", CancellationToken.None, imageUrl, zones, editing, selected, _reference).ConfigureAwait(false);
     }
     /// <inheritdoc />
-    public async Task<bool> ExportAsync(bool copy) => await InvokeAsync<bool>(copy ? "meme.copy" : "meme.download", "connection", CancellationToken.None).ConfigureAwait(false);
+    public async Task<bool> ExportAsync(bool copy)
+    {
+        return await InvokeAsync<bool>(copy ? "meme.copy" : "meme.download", "connection", CancellationToken.None).ConfigureAwait(false);
+    }
     /// <inheritdoc />
-    public async Task SetPreferenceAsync(string key, string value) => await InvokeAsync<object?>("meme.preference", "connection", CancellationToken.None, key, value).ConfigureAwait(false);
+    public async Task SetPreferenceAsync(string key, string value)
+    {
+        await InvokeAsync<object?>("meme.preference", "connection", CancellationToken.None, key, value).ConfigureAwait(false);
+    }
     /// <summary>Invokes a browser operation and translates interop failures at the boundary.</summary>
     /// <typeparam name="T">Result type.</typeparam>
     /// <param name="identifier">JavaScript function.</param>
@@ -96,7 +107,10 @@ internal sealed class StudioBrowser : IStudioBrowser, IDisposable
         /// <param name="width">Normalized width.</param>
         /// <param name="height">Normalized height.</param>
         [JSInvokable]
-        public void SetZone(int index, double x, double y, double width, double height) => Handler?.SetZone(index, x, y, width, height);
+        public void SetZone(int index, double x, double y, double width, double height)
+        {
+            Handler?.SetZone(index, x, y, width, height);
+        }
     }
 }
 

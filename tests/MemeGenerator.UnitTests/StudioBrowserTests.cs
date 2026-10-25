@@ -85,5 +85,8 @@ public sealed class StudioBrowserTests : IDisposable
         Assert.Null(callback.GetType().GetProperty("Handler")!.GetValue(callback));
     }
 
-    public void Dispose() => _sut.Dispose();
+    public void Dispose()
+    {
+        _sut.Dispose();
+    }
 }

@@ -11,9 +11,12 @@ internal static class ApiErrors
     /// <param name="code">Stable localizable error code.</param>
     /// <param name="status">HTTP status.</param>
     /// <returns>The HTTP result.</returns>
-    public static IResult Problem(string code, int status = 400) => Results.Problem(statusCode: status,
-        title: "The operation could not be completed.", extensions: new Dictionary<string, object?>
-        { ["code"] = code, ["reference"] = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N") });
+    public static IResult Problem(string code, int status = 400)
+    {
+        return Results.Problem(statusCode: status,
+            title: "The operation could not be completed.", extensions: new Dictionary<string, object?>
+            { ["code"] = code, ["reference"] = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N") });
+    }
 }
 
 /// <summary>Logs unexpected failures once and writes sanitized Problem Details.</summary>
@@ -22,7 +25,10 @@ internal sealed class ApiExceptionHandler : IExceptionHandler
     private readonly ILogger<ApiExceptionHandler> _logger;
     /// <summary>Creates the central handler.</summary>
     /// <param name="logger">Structured diagnostic logger.</param>
-    public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) => _logger = logger;
+    public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
+    {
+        _logger = logger;
+    }
     /// <inheritdoc />
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
