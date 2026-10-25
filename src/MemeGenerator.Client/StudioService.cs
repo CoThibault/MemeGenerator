@@ -56,11 +56,11 @@ public interface IStudioService
 public sealed class StudioService : IStudioService
 {
     private readonly ITemplateApiClient _api;
-    private readonly IJSRuntime _javascript;
+    private readonly IStudioBrowser _browser;
     /// <summary>Creates a frontend action coordinator.</summary>
     /// <param name="api">Dedicated HTTP client.</param>
-    /// <param name="javascript">Browser rendering boundary.</param>
-    public StudioService(ITemplateApiClient api, IJSRuntime javascript) { _api = api; _javascript = javascript; }
+    /// <param name="browser">Browser rendering boundary.</param>
+    public StudioService(ITemplateApiClient api, IStudioBrowser browser) { _api = api; _browser = browser; }
     /// <inheritdoc />
     public async Task<ClientPageModel> ListAsync(string search, int page, CancellationToken cancellationToken) => await _api.ListAsync(search, page, cancellationToken).ConfigureAwait(false);
     /// <inheritdoc />
@@ -74,24 +74,19 @@ public sealed class StudioService : IStudioService
         using var buffer = new MemoryStream();
         await using var stream = file.OpenReadStream(10 * 1024 * 1024, cancellationToken);
         await stream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
-        var result = await _javascript.InvokeAsync<NormalizedUpload>("meme.normalizeUpload", cancellationToken, buffer.ToArray()).ConfigureAwait(false);
+        var result = await _browser.NormalizeAsync(buffer.ToArray(), cancellationToken).ConfigureAwait(false);
         if (result.Error is not null) throw new ClientOperationException(result.Error);
         var encoded = result.DataUrl!;
         var bytes = Convert.FromBase64String(encoded[(encoded.IndexOf(',') + 1)..]);
         return new(bytes, "template.png", encoded);
     }
     /// <inheritdoc />
-    public async Task<string[]> InitializeAsync() => await _javascript.InvokeAsync<string[]>("meme.initialize").ConfigureAwait(false);
+    public async Task<string[]> InitializeAsync() => await _browser.InitializeAsync().ConfigureAwait(false);
     /// <inheritdoc />
     public async Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, DotNetObjectReference<StudioViewModel> callback) =>
-        await _javascript.InvokeVoidAsync("meme.render", imageUrl, zones, editing, selected, callback).ConfigureAwait(false);
+        await _browser.RenderAsync(imageUrl, zones, editing, selected, callback).ConfigureAwait(false);
     /// <inheritdoc />
-    public async Task<bool> ExportAsync(bool copy) => await _javascript.InvokeAsync<bool>(copy ? "meme.copy" : "meme.download").ConfigureAwait(false);
+    public async Task<bool> ExportAsync(bool copy) => await _browser.ExportAsync(copy).ConfigureAwait(false);
     /// <inheritdoc />
-    public async Task SetPreferenceAsync(string key, string value) => await _javascript.InvokeVoidAsync("meme.preference", key, value).ConfigureAwait(false);
+    public async Task SetPreferenceAsync(string key, string value) => await _browser.SetPreferenceAsync(key, value).ConfigureAwait(false);
 }
-
-/// <summary>Transfers a browser-normalized PNG or a stable validation error.</summary>
-/// <param name="DataUrl">The normalized PNG data URL.</param>
-/// <param name="Error">The validation error code.</param>
-public sealed record NormalizedUpload(string? DataUrl, string? Error);
