@@ -79,6 +79,15 @@ The local database contains synthetic test templates from the smoke checks; they
 - Selected this configuration in the ignored local Rider workspace. The configuration has no .NET launch-profile or PowerShell dependency.
 - Parsed the configuration XML and validated the target with `docker compose config --quiet`. No containers were started, and no application code changed. Recognition in the running Rider UI and an IDE-initiated launch remain unverified.
 
+## External production certificate verification (25 October 2026)
+
+- Validated the base and production Compose configurations; inspected the merged model to confirm that only PROD selects external TLS and mounts the certificate directory read-only with automatic host-directory creation disabled.
+- Caddy 2.11.7 validated the default DEV configuration without external certificate files. No running DEV service or existing volume was changed.
+- Generated a disposable self-signed PEM pair for `memes.intranet.example` under ignored `LOCAL/`. Caddy accepted the pair and rejected missing certificate files and a mismatched private key in temporary containers without network access.
+- Started a temporary Caddy with the final PROD TLS settings, automatic certificate issuance disabled, and loopback-only test ports. A certificate-verified HTTPS request reached the existing invalid-image route (404); HTTP returned 308 with the configured hostname, HTTPS port, path and query preserved. Windows curl used the explicit test certificate as its trust anchor and best-effort revocation checks; certificate verification was not disabled and no trust-store entry was installed.
+- Removed the temporary running container after verification. No production certificate was available; real DNS, organization certificate-chain trust, renewal and client-browser checks remain deployment acceptance steps.
+- No .NET build, unit tests or storage integration tests were rerun: application code and storage configuration were unchanged. No commit, push or deployment was performed; changes await human review.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.

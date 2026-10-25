@@ -42,6 +42,8 @@ Customize `MEME_HOST` (hostname only), `MEME_HTTPS_PORT`, `MEME_PORT` (HTTP port
 
 For a public deployment, set the real DNS hostname, `MEME_BIND=0.0.0.0`, `MEME_PORT=80` and `MEME_HTTPS_PORT=443`. Point DNS to the host and allow inbound ports 80/443; Caddy obtains and renews publicly trusted certificates automatically. For private network names, provision a certificate trusted by all client devices or distribute the local Caddy root through your organization's trust process. See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) for certificate requirements.
 
+For **PROD with an externally supplied certificate**, explicitly add `-f compose.yaml -f compose.prod.yaml`. Follow the [production certificate procedure](docs/project/deployment.md#production-with-an-external-certificate) for files, configuration, validation and renewal. The default local command above remains unchanged and requires no external certificate.
+
 ## Try the complete workflow
 
 1. Choose **New template**, enter a name and choose a JPEG, PNG or static WebP image (at most 10 MiB / 20 megapixels).

@@ -18,6 +18,8 @@ See [configuration and secrets](../../README.md#configuration-and-secrets) for a
 
 ## Backup and recovery
 
+For an installation using the production certificate overlay below, retain its `--env-file` and both `-f` arguments on every Compose command in this section. Also back up the external certificate directory if it is outside `LOCAL/`.
+
 Back up PostgreSQL and SeaweedFS together while writes and the cleanup worker are stopped. An independent live copy of just one store is not a consistent application backup. For this first local version, use an offline volume backup:
 
 1. Stop any host debugger/server. Stop the complete Compose stack without removing volumes: `docker compose stop`.
@@ -37,3 +39,72 @@ Before the first release, schema changes update the single initial migration `00
 ## Production adaptation
 
 Use the same components with environment-specific bind address, DNS/TLS and trusted-network controls. The application deliberately has no user authentication or ownership. Configure the shared hostname and certificate trust as described in [HTTPS](../../README.md#https). Docker Desktop is the validated local engine; Podman compatibility is intended but not tested. The single-node SeaweedFS trial topology and serialized mutations suit this initial version; capacity planning and high availability are outside this delivery.
+
+## Production with an external certificate
+
+`compose.yaml` retains automatic HTTPS for DEV, including the existing localhost certificate authority. `compose.prod.yaml` explicitly selects the external-certificate snippet in the shared `infra/Caddyfile` and disables automatic certificate issuance; the explicit HTTPS listener and HTTP redirect remain enabled. Routing rules remain identical. No application code or image rebuild is needed to change certificates. The overlay does not provide authentication, offline image delivery, backups or other production operations.
+
+Use a separate deployment directory/machine for PROD. DEV and PROD in the same directory otherwise share the default Compose project, `LOCAL/` secrets and volumes; changing the overlay is not environment isolation. Execute the following commands from the production repository root. Docker with Compose v2 and Linux containers is required.
+
+### Certificate files and trust
+
+Create `LOCAL/certificates/` and supply these files before starting Caddy:
+
+- `fullchain.pem`: PEM server certificate followed by its intermediate certificates, in chain order. Its subject alternative names must cover the exact `MEME_HOST` used by clients.
+- `privkey.pem`: matching, unencrypted PEM private key. Restrict host permissions to the deployment administrators and the container runtime; Caddy must be able to read it. Never distribute the private key to clients.
+
+A `.pfx`/`.p12` bundle must first be exported to these PEM files using your organization's certificate tooling. A public certificate without its matching private key is insufficient. `LOCAL/` is already excluded from Git and the Docker build context. Alternatively, set `MEME_CERTIFICATES_DIR` to an existing absolute host directory outside the repository (use forward slashes for Windows paths); keep the same filenames. The certificate directory is mounted read-only only into Caddy. Missing directories are not automatically created, and missing, malformed or mismatched files cause Caddy validation/startup to fail instead of falling back to an automatically issued certificate.
+
+Configure internal DNS to resolve `MEME_HOST` to the server. Client devices must trust the issuing authority; distribute your organization's public root certificate when necessary, not the DEV Caddy root. Allow access to the configured Caddy ports only from the intended network. External PEM loading does not require public certificate issuance or Internet access. See [Caddy's TLS directive](https://caddyserver.com/docs/caddyfile/directives/tls).
+
+### Environment and startup
+
+Create an ignored `LOCAL/production.env` with values appropriate to your network:
+
+```dotenv
+MEME_HOST=memes.intranet.example
+MEME_BIND=0.0.0.0
+MEME_PORT=80
+MEME_HTTPS_PORT=443
+MEME_CERTIFICATES_DIR=./LOCAL/certificates
+```
+
+Replace the example hostname with the name covered by the certificate. `MEME_BIND` can be the server's specific LAN address instead of all interfaces. Shell environment variables override this file. The overlay requires a nonempty `MEME_HOST`; the remaining address/port defaults still come from the base Compose file, so use the explicit values above for a shared deployment. `MEME_TLS_MODE` and `MEME_AUTO_HTTPS` are set internally by the overlay and need not be configured by the operator.
+
+Validate the merged configuration and certificate/key loading before starting or replacing the service:
+
+```powershell
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml config --quiet
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+Proceed only if both commands succeed. Validation checks configuration and key loading, not client trust, DNS resolution or certificate suitability for the requested hostname. The temporary validation container publishes no service ports.
+
+For an initial installation where build dependencies and images are available:
+
+```powershell
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml up -d --build --wait
+```
+
+The first build still needs registries and NuGet. In a disconnected environment, prepare and transfer all required images beforehand; this certificate overlay alone does not create an offline installation package.
+
+For an already running installation, apply the overlay to Caddy without rebuilding or restarting storage:
+
+```powershell
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml up -d --no-deps --force-recreate caddy
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml logs --tail 100 caddy
+```
+
+From another network workstation, open the configured HTTPS hostname without bypassing certificate warnings. Check the certificate name, issuer, expiry and chain, then exercise catalogue/image loading and PNG clipboard copying. Also check HTTP redirects to that hostname and HTTPS port. The existing `/health` probe does not verify any of these TLS/client properties.
+
+Always retain `--env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml` for subsequent production start, stop, diagnostics and recovery commands. Running only the base configuration restores automatic certificate behavior and removes the external certificate mount when Caddy is recreated.
+
+### Renewal
+
+Caddy does not automatically renew certificates loaded from these files. Arrange renewal with the issuer before expiry. Preserve the previous working pair in protected storage, replace both files in the mounted directory, and rerun the validation commands above. Only after successful validation, restart Caddy to load the replacement pair:
+
+```powershell
+docker compose --env-file LOCAL/production.env -f compose.yaml -f compose.prod.yaml restart caddy
+```
+
+This briefly interrupts HTTPS. The Caddy admin API is disabled, so API-based reload is unavailable. Verify the newly served certificate from a client. If validation fails, restore the previous pair before any restart; if the replacement fails after restart, restore the still-valid previous pair and restart again. A changed mount directory or environment requires the `up --no-deps --force-recreate caddy` command instead of `restart`.

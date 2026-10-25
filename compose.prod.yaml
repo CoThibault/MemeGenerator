@@ -1,0 +1,14 @@
+# Explicitly opt in with: docker compose -f compose.yaml -f compose.prod.yaml ...
+services:
+  caddy:
+    environment:
+      MEME_HOST: ${MEME_HOST:?Set MEME_HOST to a DNS name covered by the production certificate}
+      MEME_TLS_MODE: external_tls
+      MEME_AUTO_HTTPS: "off"
+    volumes:
+      - type: bind
+        source: ${MEME_CERTIFICATES_DIR:-./LOCAL/certificates}
+        target: /etc/caddy/certificates
+        read_only: true
+        bind:
+          create_host_path: false
