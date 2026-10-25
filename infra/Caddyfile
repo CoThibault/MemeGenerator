@@ -1,8 +1,11 @@
 {
     admin off
-    auto_https off
+    auto_https disable_redirects
 }
 :80 {
+    redir https://{$MEME_HOST:localhost}:{$MEME_HTTPS_PORT:8443}{uri} 308
+}
+https://{$MEME_HOST:localhost}:{$MEME_HTTPS_PORT:8443} {
     encode zstd gzip
     header X-Content-Type-Options nosniff
     @image {

@@ -4,7 +4,7 @@ A usable .NET 10 / Blazor WebAssembly meme studio: create reusable templates, dr
 
 ## Start locally
 
-Prerequisites: Docker Desktop with Linux containers, Windows PowerShell 5.1 or PowerShell 7. Host development additionally uses the installed **.NET SDK 10.0.100**, pinned by `global.json`. No Node/npm installation is required.
+Prerequisites: Docker Desktop with Linux containers, Windows PowerShell 5.1 or PowerShell 7, and Windows curl.exe. Host development additionally uses the installed **.NET SDK 10.0.100**, pinned by `global.json`. No Node/npm installation is required.
 
 From the repository directory:
 
@@ -12,7 +12,7 @@ From the repository directory:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Local.ps1
 ```
 
-Open **http://localhost:8080**. The first run generates ignored local secrets, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
+Open **https://localhost:8443**. The first run generates ignored local secrets, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
 
 ```powershell
 # Stop without deleting persistent data:
@@ -24,6 +24,22 @@ docker compose --env-file LOCAL/compose.env --profile full logs --tail 100 serve
 ```
 
 Do not use `down -v` on data you want to keep. See [backup and recovery](docs/project/deployment.md#backup-and-recovery).
+
+## HTTPS
+
+Caddy serves the frontend, API and images over the same HTTPS origin. HTTP on port 8080 only redirects to the configured HTTPS origin, preserving the path, query and request method. Open HTTPS directly when sending data. Internal container traffic remains on the private Docker network without additional TLS.
+
+For localhost, Caddy creates and renews a local certificate. Its authority persists in the `caddy-data` volume. The startup script exports only its public root certificate to `LOCAL/caddy-root.crt` and checks HTTPS with that certificate, without disabling certificate validation. For the local CA only, curl tolerates unavailable revocation information because Caddy does not publish a revocation endpoint; certificate-chain and hostname checks remain enabled. It does not change Windows trust automatically. After the first startup, trust this installation's root for your Windows user:
+
+```powershell
+Import-Certificate -FilePath LOCAL/caddy-root.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Restart the browser if necessary, then open **https://localhost:8443**. Browsers with a separate certificate store also need this root imported. Do not bypass browser certificate errors or distribute Caddy's private CA keys. Recreating the Caddy data volume creates a different authority and requires replacing the trusted root.
+
+Customize `MEME_HOST` (hostname only), `MEME_HTTPS_PORT`, `MEME_PORT` (HTTP port) and `MEME_BIND` in `LOCAL/compose.env`. Existing files need no migration: missing keys default to localhost and 8443. Shell environment variables take precedence. The IDE browser URL uses the default address; open a customized address manually.
+
+For a public deployment, set the real DNS hostname, `MEME_BIND=0.0.0.0`, `MEME_PORT=80` and `MEME_HTTPS_PORT=443`. Point DNS to the host and allow inbound ports 80/443; Caddy obtains and renews publicly trusted certificates automatically. For private network names, provision a certificate trusted by all client devices or distribute the local Caddy root through your organization's trust process. The automatic root export in the startup script is limited to localhost; other names use the host's normal certificate trust for readiness checks. See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) for certificate requirements.
 
 ## Try the complete workflow
 
@@ -41,7 +57,7 @@ Open `MemeGenerator.sln`. Shared run configurations target Rider 2026.2.1:
 
 - **MemeGenerator - Containers** runs the complete container stack.
 - **MemeGenerator - Prepare storage** starts container dependencies for a host server.
-- **MemeGenerator - Debug** runs dependency preparation before building and debugging the server; open http://localhost:8080 through Caddy.
+- **MemeGenerator - Debug** runs dependency preparation before building and debugging the server; open https://localhost:8443 through Caddy.
 
 Rider itself was not used for final validation, following the user's withdrawal of that permission. The underlying PowerShell launch scripts and the host/server and container paths were exercised independently. Configuration discovery and debugger attachment remain a manual IDE check.
 
@@ -64,7 +80,7 @@ Stop the host process before returning to the full container configuration. The 
 | `LOCAL/s3-access-key.txt`, `s3-secret-key.txt` | Random storage credentials used to create the two configuration files below. |
 | `LOCAL/s3.json` | SeaweedFS S3 identity configuration; runtime secret mount. |
 | `LOCAL/settings.json` | `ConnectionStrings:Database` and `Storage:Endpoint`, `AccessKey`, `SecretKey`, `Bucket`. Loaded only by the server. |
-| `LOCAL/compose.env` | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080`. |
+| `LOCAL/compose.env` | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080` (HTTP redirect), `MEME_HOST=localhost`, `MEME_HTTPS_PORT=8443`. Existing files use these defaults for missing keys. |
 | `MEME_SETTINGS_FILE` | Override the server JSON settings file path. |
 | `Database__Host` | Container-only host override; switches PostgreSQL to port 5432. |
 | `Storage__Endpoint` | Overrides the endpoint; full stack uses `http://seaweed:8333`. |
@@ -92,7 +108,7 @@ See [verification results and remaining limits](docs/project/verification.md), [
 
 ## Access and production limits
 
-There is no authentication or ownership: anyone who can reach the application can manage every template. The default entry point binds only to localhost. A shared deployment needs environment-specific network access controls and HTTPS in Caddy. No hosting provider, VPS or pipeline is imposed. Simultaneous edits use last-write-wins; writes are serialized for cross-store consistency. No duplicate-image detection, collaborative editing or saved meme history is provided.
+There is no authentication or ownership: anyone who can reach the application can manage every template. The default entry point binds only to localhost. A shared deployment needs environment-specific network access controls and a trusted TLS certificate; see [HTTPS](#https). No hosting provider, VPS or pipeline is imposed. Simultaneous edits use last-write-wins; writes are serialized for cross-store consistency. No duplicate-image detection, collaborative editing or saved meme history is provided.
 
 ## License
 

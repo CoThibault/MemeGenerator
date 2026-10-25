@@ -8,7 +8,7 @@ The local Compose environment is implemented. Production hosting, TLS domain, ex
 
 ## Networking and storage
 
-The full stack publishes only Caddy on 127.0.0.1:8080. PostgreSQL, S3 and filer interfaces use the internal `storage` network. Caddy also has an edge network. The debug override adds loopback PostgreSQL/S3 ports and routes Caddy to the host .NET process; do not deploy that override on a shared server.
+The full stack publishes only Caddy: HTTPS on 127.0.0.1:8443 and HTTP-to-HTTPS redirects on 127.0.0.1:8080. TLS terminates at Caddy; internal .NET, PostgreSQL and SeaweedFS traffic remains unchanged on the private Docker network. Certificate trust and address configuration are documented in [HTTPS](../../README.md#https). PostgreSQL, S3 and filer interfaces use the internal `storage` network. Caddy also has an edge network. The debug override adds loopback PostgreSQL/S3 ports and routes Caddy to the host .NET process; do not deploy that override on a shared server.
 
 Caddy forwards only GET/HEAD `/images/{32-lowercase-hex}.png` without query parameters to the filer bucket. Other `/images` paths are rejected. Metadata/API/frontend requests go to .NET. The S3 bucket name is `templates`; change the server setting and Caddy route together if customizing it.
 
@@ -36,4 +36,4 @@ Before the first release, schema changes update the single initial migration `00
 
 ## Production adaptation
 
-Use the same components with environment-specific bind address, DNS/TLS and trusted-network controls. The application deliberately has no user authentication or ownership. Configure HTTPS for shared browser access and clipboard support. Docker Desktop is the validated local engine; Podman compatibility is intended but not tested. The single-node SeaweedFS trial topology and serialized mutations suit this initial version; capacity planning and high availability are outside this delivery.
+Use the same components with environment-specific bind address, DNS/TLS and trusted-network controls. The application deliberately has no user authentication or ownership. Configure the shared hostname and certificate trust as described in [HTTPS](../../README.md#https). Docker Desktop is the validated local engine; Podman compatibility is intended but not tested. The single-node SeaweedFS trial topology and serialized mutations suit this initial version; capacity planning and high availability are outside this delivery.

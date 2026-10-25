@@ -29,6 +29,18 @@ Executed on 25 October 2026 on Windows with Docker Desktop Linux containers, on 
 
 The local database contains synthetic test templates from the smoke checks; they are ordinary editable templates, not a production seed mechanism. The user's supplied reference image was not uploaded or redistributed. Captures in ignored `LOCAL/` are local evidence, not runtime assets.
 
+## HTTPS change verification (25 October 2026)
+
+- Caddy 2.11.7 accepted the updated configuration with `caddy validate`.
+- Full Release container build and `scripts/Start-Local.ps1` completed successfully under Windows PowerShell. Existing local configuration without the new HTTPS keys continued to work using defaults.
+- All 40 current unit tests passed with `dotnet test tests/MemeGenerator.UnitTests --no-restore`.
+- HTTPS requests validated against the exported local CA returned 200 for the frontend, `/health`, `/api/templates`, and an existing image (GET and HEAD). No insecure certificate bypass was used. Windows curl uses best-effort revocation checks for the local CA, which has no revocation endpoint.
+- An image request containing a query string returned 404, preserving the bounded image route.
+- An HTTP POST returned 308 with the configured HTTPS hostname/port and original path/query. It was not followed, so no template was created.
+- A TLS connection using the unconfigured IP hostname was rejected.
+- No root certificate was installed into Windows/browser trust. Browser trust installation, the host-debug launch, customized ports and public-domain certificate issuance remain unverified for this change. Existing storage integration tests were not rerun because the storage chain was unchanged.
+- No commit, push or merge was performed; changes await the user's review.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.
