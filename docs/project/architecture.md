@@ -6,7 +6,7 @@ This is the target architecture for MemeGenerator. Product behavior and access p
 
 | Responsibility | Selection |
 | --- | --- |
-| Language and server | C# with a recent .NET LTS; verify the exact version at implementation. |
+| Language and server | C# / .NET 10 LTS; pinned versions in [deployment](deployment.md). |
 | Frontend | Blazor WebAssembly, responsive HTML and Tailwind. |
 | Frontend hosting | Served by the .NET server. |
 | API | ASP.NET Core Minimal API. |
@@ -14,7 +14,7 @@ This is the target architecture for MemeGenerator. Product behavior and access p
 | Template image objects | Open-source SeaweedFS with an S3-compatible interface. |
 | Network entry | Caddy. |
 
-SeaweedFS is selected for a local and production trial; its version must be pinned later. PostgreSQL is explicitly selected and is not to be replaced merely because its license name differs from the preferred license names for new dependencies. Actual component versions, licenses, and relevant transitive obligations must be checked under [dependency rules](../agent-rules/dependencies.md).
+SeaweedFS is selected for a local and production trial; its pinned version is recorded in [deployment](deployment.md). PostgreSQL is explicitly selected and is not to be replaced merely because its license name differs from the preferred license names for new dependencies. Actual component versions, licenses, and relevant transitive obligations must be checked under [dependency rules](../agent-rules/dependencies.md).
 
 ## Request paths
 
@@ -29,7 +29,7 @@ Browser
    `-- Required object reads -----> SeaweedFS
 ```
 
-Caddy routes frontend and API requests to .NET. It routes the intended template-image reads directly to SeaweedFS so image bytes bypass .NET. Ideally these reads share the application's browser origin; the exact routing remains to be designed.
+Caddy routes frontend and API requests to .NET. It routes the intended template-image reads directly to SeaweedFS so image bytes bypass .NET. These reads share the application origin through the bounded route defined in [deployment](deployment.md#networking-and-storage).
 
 Expose only the object-read paths needed by the application, with no S3 writes, bucket listings, or administration interfaces. Image reads remain accessible to users who can reach the application. Caddy does not make these images private or provide application authentication.
 
@@ -39,6 +39,6 @@ PostgreSQL and SeaweedFS use a private container network. PostgreSQL is accessib
 
 All creates, updates, and deletes pass through the backend API. The browser never writes directly to S3. Image validation occurs at the boundary/chain entry. The backend orchestrator coordinates metadata and zone persistence in PostgreSQL with image objects in SeaweedFS, delegating validation and mutation to their respective components.
 
-Design consistency handling and orphan cleanup for failed template creation before implementation of that chain. A database commit can succeed even when its response is ambiguous: blindly deleting an object after such a failure is not a safe recovery guarantee. The exact recovery strategy is still open.
+Design consistency handling and orphan cleanup for failed template creation before implementation of that chain. A database commit can succeed even when its response is ambiguous: blindly deleting an object after such a failure is not a safe recovery guarantee. The implemented recovery strategy is defined in [implementation decisions](implementation.md#implementation-mechanisms).
 
-Template images persist in object storage; generated output follows the browser-only behavior in [requirements](requirements.md#v1-behavior). No optimistic concurrency or version scheme has been selected; illustrative examples do not establish such a requirement.
+Template images persist in object storage; generated output follows the browser-only behavior in [requirements](requirements.md#v1-behavior). Updates use last-write-wins; no optimistic version scheme is provided.

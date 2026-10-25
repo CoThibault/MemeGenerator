@@ -71,7 +71,6 @@ Dependency metadata was inspected from the resolved NuGet packages on 25 October
 | [xunit.extensibility.core](https://www.nuget.org/packages/xunit.extensibility.core/2.9.3) | 2.9.3 | Apache-2.0 | jnewkirk,bradwilson |
 | [xunit.extensibility.execution](https://www.nuget.org/packages/xunit.extensibility.execution/2.9.3) | 2.9.3 | Apache-2.0 | jnewkirk,bradwilson |
 | [xunit.runner.visualstudio](https://www.nuget.org/packages/xunit.runner.visualstudio/4.0.1) | 4.0.1 | Apache-2.0 | jnewkirk,bradwilson |
-
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0 | MIT | Microsoft |
 | Microsoft.Extensions.Logging.Abstractions | 10.0.0 | MIT | Microsoft |
 
@@ -88,4 +87,3 @@ The integration test project also resolves the two 10.0.0 abstractions packages 
 - Impact is an optional locally installed font, not redistributed. The supplied meme reference is not included.
 
 Redistribution must preserve the relevant upstream notices. The source repository retains package notices; the application container includes this document and `docs/licenses`. Recheck versions, licenses, notices and vulnerabilities whenever dependencies change. No blanket waiver of third-party obligations is implied.
-
