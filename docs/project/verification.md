@@ -57,6 +57,12 @@ The local database contains synthetic test templates from the smoke checks; they
 - Inspected remaining expression arrows: only lambdas and a property remain, outside the [method-body rule](../agent-rules/csharp.md#method-bodies).
 - No browser smoke test or Release publication was performed for this syntax-only change. Changes are committed locally for human review, without push or merge.
 
+## Member-spacing change verification (25 October 2026)
+
+- Applied the [member-spacing convention](../agent-rules/csharp.md#member-spacing) across C# and Razor members, preserving the user's complete `StudioService.cs` example, including its expanded constructor.
+- Full solution build succeeded with zero warnings and errors; all 40 unit tests passed. The C#/Razor diff preserves all non-whitespace content.
+- Integration tests and browser checks were not rerun for this whitespace-only change. Changes are committed locally for human review, without push or merge.
+
 ## Delivery commits
 
 - `ce3bef3` — .NET 10 solution and API contracts.

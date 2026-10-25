@@ -23,12 +23,14 @@ internal static class ApiErrors
 internal sealed class ApiExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<ApiExceptionHandler> _logger;
+
     /// <summary>Creates the central handler.</summary>
     /// <param name="logger">Structured diagnostic logger.</param>
     public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
     {
         _logger = logger;
     }
+
     /// <inheritdoc />
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {

@@ -11,30 +11,51 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
     private ClientTemplateModel[] _models = Array.Empty<ClientTemplateModel>();
     private Guid _id;
     private UploadModel? _upload;
+
     public event Action? Changed;
+
     public TemplateAdapter[] Templates { get; private set; } = Array.Empty<TemplateAdapter>();
+
     public ZoneAdapter[] Zones { get; private set; } = Array.Empty<ZoneAdapter>();
+
     public string Search { get; set; } = "";
+
     public string Name { get; set; } = "";
+
     public string ImageUrl { get; private set; } = "";
+
     public string Language { get; private set; } = "en";
+
     public string Theme { get; private set; } = "light";
+
     public string? Error { get; private set; }
+
     public string? Reference { get; private set; }
+
     public string? Success { get; private set; }
+
     public string Mode { get; private set; } = "catalogue";
+
     public bool ImpactAvailable { get; private set; }
+
     public bool Busy { get; private set; }
+
     public bool ConfirmDelete { get; set; }
+
     public int Selected { get; set; }
+
     public int Page { get; private set; } = 1;
+
     public int Total { get; private set; }
+
     public bool Existing => _id != Guid.Empty;
+
     public bool NeedsRender { get; private set; }
 
     /// <summary>Creates the studio presentation state.</summary>
     /// <param name="service">Frontend actions.</param>
     public StudioViewModel(IStudioService service) { _service = service; }
+
     /// <summary>Loads preferences and the initial catalogue.</summary>
     /// <returns>Initialization completion.</returns>
     public async Task InitializeAsync()
@@ -47,6 +68,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
             await LoadAsync().ConfigureAwait(true);
         }).ConfigureAwait(true);
     }
+
     /// <summary>Changes the current language and persists it.</summary>
     /// <param name="language">Requested supported language.</param>
     /// <returns>Preference completion.</returns>
@@ -56,6 +78,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         ApplyCulture();
         await _service.SetPreferenceAsync("language", Language).ConfigureAwait(true);
     }
+
     /// <summary>Sets the culture used by localized resources.</summary>
     private void ApplyCulture()
     {
@@ -65,6 +88,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         CultureInfo.CurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
     }
+
     /// <summary>Toggles the persisted color theme.</summary>
     /// <returns>Preference completion.</returns>
     public async Task ThemeAsync()
@@ -72,6 +96,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         Theme = Theme == "dark" ? "light" : "dark";
         await _service.SetPreferenceAsync("theme", Theme).ConfigureAwait(true);
     }
+
     /// <summary>Loads a catalogue page through the frontend service.</summary>
     /// <param name="page">Requested page.</param>
     /// <returns>Load completion.</returns>
@@ -80,6 +105,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         Page = page;
         await ExecuteAsync(LoadAsync).ConfigureAwait(true);
     }
+
     /// <summary>Loads the current query and updates presentation cards.</summary>
     /// <returns>Load completion.</returns>
     private async Task LoadAsync()
@@ -89,6 +115,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         Templates = _models.Select(PresentationMapper.ToAdapterFromModel).ToArray();
         Total = result.Total;
     }
+
     /// <summary>Opens a saved model in the composer or editor.</summary>
     /// <param name="id">Template identity.</param>
     /// <param name="editing">Whether to edit the definition.</param>
@@ -99,14 +126,17 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         Zones = model.Zones.Select(PresentationMapper.ToAdapterFromModel).ToArray();
         Selected = 0; Mode = editing ? "editor" : "composer"; Error = null; Success = null; ConfirmDelete = false; NeedsRender = true;
     }
+
     /// <summary>Starts a new template definition.</summary>
     public void Create()
     {
         _id = Guid.Empty; Name = ""; ImageUrl = ""; _upload = null; Zones = Array.Empty<ZoneAdapter>();
         Mode = "editor"; Error = null; Success = null; ConfirmDelete = false;
     }
+
     /// <summary>Returns to the catalogue after explicit navigation.</summary>
     public void Back() { Mode = "catalogue"; Error = null; Success = null; ConfirmDelete = false; }
+
     /// <summary>Reads a new image and resets zones for its new coordinate system.</summary>
     /// <param name="file">Selected browser file.</param>
     /// <returns>Image selection completion.</returns>
@@ -120,6 +150,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
             Selected = 0; NeedsRender = true;
         }).ConfigureAwait(true);
     }
+
     /// <summary>Adds a text zone to the definition.</summary>
     public void AddZone()
     {
@@ -127,13 +158,16 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         Zones = Zones.Append(new ZoneAdapter { Label = $"{(Language == "fr" ? "Texte" : "Caption")} {Zones.Length + 1}", X = 0.05, Y = 0.7, Width = 0.9, Height = 0.25 }).ToArray();
         Selected = Zones.Length - 1; NeedsRender = true;
     }
+
     /// <summary>Removes the selected text zone.</summary>
     public void RemoveZone() { Zones = Zones.Where((_, i) => i != Selected).ToArray(); Selected = Math.Max(0, Selected - 1); NeedsRender = true; }
+
     /// <summary>Requests a refreshed canvas after a presentation change.</summary>
     public void Refresh()
     {
         NeedsRender = true;
     }
+
     /// <summary>Renders the current state after the canvas element exists.</summary>
     /// <returns>Render completion.</returns>
     public async Task RenderAsync()
@@ -143,6 +177,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         try { await _service.RenderAsync(ImageUrl, Zones, Mode == "editor", Selected, this).ConfigureAwait(true); }
         catch (ClientOperationException exception) { Error = exception.Code; Changed?.Invoke(); }
     }
+
     /// <summary>Receives a completed pointer operation from the canvas editor.</summary>
     /// <param name="index">Zone index.</param>
     /// <param name="x">Normalized left position.</param>
@@ -155,6 +190,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         var zone = Zones[index]; zone.X = x; zone.Y = y; zone.Width = width; zone.Height = height;
         Selected = index; Changed?.Invoke();
     }
+
     /// <summary>Saves the editor state through the frontend action service.</summary>
     /// <returns>Save completion.</returns>
     public async Task SaveAsync()
@@ -166,6 +202,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
             await LoadAsync().ConfigureAwait(true);
         }).ConfigureAwait(true);
     }
+
     /// <summary>Deletes after the view has collected confirmation.</summary>
     /// <returns>Deletion completion.</returns>
     public async Task DeleteAsync()
@@ -178,6 +215,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
             await LoadAsync().ConfigureAwait(true);
         }).ConfigureAwait(true);
     }
+
     /// <summary>Copies or downloads the browser-generated PNG.</summary>
     /// <param name="copy">Whether to use clipboard instead of download.</param>
     /// <returns>Export completion.</returns>
@@ -189,6 +227,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
             Success = copy ? "copied" : "downloaded";
         }).ConfigureAwait(true);
     }
+
     /// <summary>Tracks action state and retains editable input on failure.</summary>
     /// <param name="action">The awaited action.</param>
     /// <returns>Action completion.</returns>
@@ -202,6 +241,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException) { Error = "connection"; }
         finally { Busy = false; }
     }
+
     /// <inheritdoc />
     public void Dispose() { _lifetime.Cancel(); _lifetime.Dispose(); }
 }

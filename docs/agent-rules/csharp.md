@@ -10,6 +10,12 @@ Keep methods small and focused. An orchestrator may perform several sequential a
 
 Validate at the entry to a chain or at an external boundary. In controlled internal code, callers fulfill contracts: do not repeat defensive null guards at every layer. Meaningful functional failures such as missing data or conflicts remain explicit; they are not redundant defensive checks.
 
+## Member spacing
+
+Separate consecutive members of classes and interfaces with one blank line, including constructors, methods, properties, events, and nested types. Consecutive fields may remain grouped without blank lines; separate the field group from the following member with one blank line.
+
+Place the separator before the member's XML documentation and attributes. Keep that documentation, the attributes, and the declaration together without intervening blank lines. Do not add a blank line between a type's opening brace and its first member or between its last member and the closing brace. Apply the same spacing to other type bodies, C# members in Razor files, tests, and documentation examples.
+
 ## Method bodies
 
 Every implemented method, including local functions, uses a statement body: a brace-delimited block of statements. Do not use expression-bodied methods (`=> expression`), even for a single statement or a simple forwarding call. Constructors follow the same rule. Use `return` when returning a value, and preserve existing asynchronous behavior and `ConfigureAwait` choices.

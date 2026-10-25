@@ -10,11 +10,13 @@ public interface ITemplateService
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Confirmed template or expected failure.</returns>
     Task<Outcome<TemplateModel>> SaveAsync(Guid? id, TemplateInputModel input, byte[]? image, CancellationToken cancellationToken);
+
     /// <summary>Deletes template metadata; objects are reclaimed later.</summary>
     /// <param name="id">Template identity.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether the template existed.</returns>
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
+
     /// <summary>Reclaims a bounded batch of confirmed unreferenced objects.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Completion of this batch.</returns>

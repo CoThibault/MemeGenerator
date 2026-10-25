@@ -14,6 +14,7 @@ internal static class TemplateMapper
         return new(dto.Name,
             dto.Zones?.Select(z => z is null ? null! : new ZoneModel(z.Label, z.X, z.Y, z.Width, z.Height)).ToArray()!);
     }
+
     /// <summary>Converts a persisted model to a public contract.</summary>
     /// <param name="model">Internal template.</param>
     /// <returns>Public metadata without storage credentials.</returns>

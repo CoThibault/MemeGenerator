@@ -10,6 +10,7 @@ internal sealed class StorageWorker : BackgroundService
     private readonly PostgresTemplateRepository _repository;
     private readonly S3ImageStore _images;
     private readonly ILogger<StorageWorker> _logger;
+
     /// <summary>Creates the storage lifecycle worker.</summary>
     /// <param name="service">Cleanup coordinator.</param>
     /// <param name="repository">Schema initializer.</param>
@@ -19,6 +20,7 @@ internal sealed class StorageWorker : BackgroundService
     {
         _service = service; _repository = repository; _images = images; _logger = logger;
     }
+
     /// <inheritdoc />
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -26,6 +28,7 @@ internal sealed class StorageWorker : BackgroundService
         await _images.InitializeAsync(cancellationToken).ConfigureAwait(false);
         await base.StartAsync(cancellationToken).ConfigureAwait(false);
     }
+
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

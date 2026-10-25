@@ -12,6 +12,7 @@ public sealed class S3ImageStore : IImageStore
     private readonly IAmazonS3 _client;
     private readonly ILogger<S3ImageStore> _logger;
     private readonly string _bucket;
+
     /// <summary>Creates an S3 image store for an application-owned bucket.</summary>
     /// <param name="client">Authenticated internal client.</param>
     /// <param name="bucket">Bucket name.</param>
@@ -22,6 +23,7 @@ public sealed class S3ImageStore : IImageStore
         _bucket = bucket;
         _logger = logger;
     }
+
     /// <inheritdoc />
     public async Task PutAsync(string key, ImageModel image, CancellationToken cancellationToken)
     {
@@ -34,6 +36,7 @@ public sealed class S3ImageStore : IImageStore
         }, cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Storage {Operation} completed in {ElapsedMs} ms", "UploadImage", Stopwatch.GetElapsedTime(started).TotalMilliseconds);
     }
+
     /// <inheritdoc />
     public async Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
@@ -41,6 +44,7 @@ public sealed class S3ImageStore : IImageStore
         await _client.DeleteObjectAsync(_bucket, key, cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Storage {Operation} completed in {ElapsedMs} ms", "DeleteImage", Stopwatch.GetElapsedTime(started).TotalMilliseconds);
     }
+
     /// <summary>Creates the dedicated bucket if missing without changing existing data.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Initialization completion.</returns>

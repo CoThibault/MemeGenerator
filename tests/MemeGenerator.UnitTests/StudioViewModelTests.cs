@@ -10,6 +10,7 @@ public sealed class StudioViewModelTests : IDisposable
 {
     private readonly IStudioService _service = Substitute.For<IStudioService>();
     private readonly StudioViewModel _sut;
+
     public StudioViewModelTests()
     {
         _sut = new(_service);

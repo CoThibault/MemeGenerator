@@ -187,6 +187,7 @@ public sealed class PostgresTemplateRepository : ITemplateRepository
     {
         private readonly NpgsqlConnection _connection;
         private readonly NpgsqlTransaction _transaction;
+
         /// <summary>Takes ownership of the lock transaction and its connection.</summary>
         /// <param name="connection">Lock connection.</param>
         /// <param name="transaction">Lock transaction.</param>
@@ -195,6 +196,7 @@ public sealed class PostgresTemplateRepository : ITemplateRepository
             _connection = connection;
             _transaction = transaction;
         }
+
         /// <inheritdoc />
         public async ValueTask DisposeAsync()
         {

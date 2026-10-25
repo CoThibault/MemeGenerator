@@ -10,9 +10,11 @@ internal interface IStudioBrowser
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Normalized image or validation error.</returns>
     Task<NormalizedUpload> NormalizeAsync(byte[] bytes, CancellationToken cancellationToken);
+
     /// <summary>Loads browser preferences and detects local Impact availability.</summary>
     /// <returns>Language, theme and font availability.</returns>
     Task<string[]> InitializeAsync();
+
     /// <summary>Draws the current image with editing handles or fitted text.</summary>
     /// <param name="imageUrl">Same-origin or local image.</param>
     /// <param name="zones">Editable presentation state.</param>
@@ -21,10 +23,12 @@ internal interface IStudioBrowser
     /// <param name="callback">Pointer interaction callback.</param>
     /// <returns>Canvas render completion.</returns>
     Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, IStudioCanvasEvents callback);
+
     /// <summary>Copies or downloads the generated canvas PNG.</summary>
     /// <param name="copy">Whether to use the clipboard.</param>
     /// <returns>Whether the browser accepted the export.</returns>
     Task<bool> ExportAsync(bool copy);
+
     /// <summary>Persists and applies a browser preference.</summary>
     /// <param name="key">Language or theme preference.</param>
     /// <param name="value">The supported preference value.</param>
@@ -52,27 +56,32 @@ internal sealed class StudioBrowser : IStudioBrowser, IDisposable
     {
         return await InvokeAsync<NormalizedUpload>("meme.normalizeUpload", "connection", cancellationToken, bytes).ConfigureAwait(false);
     }
+
     /// <inheritdoc />
     public async Task<string[]> InitializeAsync()
     {
         return await InvokeAsync<string[]>("meme.initialize", "connection", CancellationToken.None).ConfigureAwait(false);
     }
+
     /// <inheritdoc />
     public async Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, IStudioCanvasEvents callback)
     {
         _callback.Handler = callback;
         await InvokeAsync<object?>("meme.render", "image_format", CancellationToken.None, imageUrl, zones, editing, selected, _reference).ConfigureAwait(false);
     }
+
     /// <inheritdoc />
     public async Task<bool> ExportAsync(bool copy)
     {
         return await InvokeAsync<bool>(copy ? "meme.copy" : "meme.download", "connection", CancellationToken.None).ConfigureAwait(false);
     }
+
     /// <inheritdoc />
     public async Task SetPreferenceAsync(string key, string value)
     {
         await InvokeAsync<object?>("meme.preference", "connection", CancellationToken.None, key, value).ConfigureAwait(false);
     }
+
     /// <summary>Invokes a browser operation and translates interop failures at the boundary.</summary>
     /// <typeparam name="T">Result type.</typeparam>
     /// <param name="identifier">JavaScript function.</param>

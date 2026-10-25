@@ -10,7 +10,9 @@ namespace MemeGenerator.Storage;
 public sealed class ImageLimits
 {
     public int MaxBytes { get; set; } = 10 * 1024 * 1024;
+
     public int MaxPixels { get; set; } = 20_000_000;
+
     public int MaxEdge { get; set; } = 500;
 }
 
@@ -18,6 +20,7 @@ public sealed class ImageLimits
 public sealed class PngImageNormalizer : IImageNormalizer
 {
     private readonly ImageLimits _limits;
+
     private static readonly byte[] Signature = { 137, 80, 78, 71, 13, 10, 26, 10 };
 
     /// <summary>Creates a validator for browser-normalized PNG input.</summary>
