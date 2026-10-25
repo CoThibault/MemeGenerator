@@ -26,3 +26,5 @@ SkiaSharp and its native dependency license exception were rejected. The final i
 Use of Rider by the agent was revoked. Shared launch configurations remain supplied for the user's manual use, but final IDE launch/debug validation is explicitly pending. No further IDE interaction is authorized by this delivery.
 
 The schema has separate image-object registry, template and ordered text-zone tables. Browser adapters carry editable captions, selection and status; these do not become persistence columns or API DTO fields. API contracts are in a separate project. The frontend service delegates HTTP operations to its dedicated API client.
+
+The frontend service delegates native browser operations to `IStudioBrowser`. Its `StudioBrowser` implementation owns JavaScript interop, callback references and translation of browser failures to application errors. Canvas interactions reach presentation state through `IStudioCanvasEvents`; neither the frontend service nor the ViewModel depends on JavaScript interop types. Image decoding, canvas drawing and pointer tracking remain together in the browser module.

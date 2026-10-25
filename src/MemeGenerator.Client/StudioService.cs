@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.JSInterop;
 
 namespace MemeGenerator.Client;
 
@@ -40,7 +39,7 @@ public interface IStudioService
     /// <param name="selected">Selected zone index.</param>
     /// <param name="callback">Pointer interaction callback.</param>
     /// <returns>Canvas render completion.</returns>
-    Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, DotNetObjectReference<StudioViewModel> callback);
+    Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, IStudioCanvasEvents callback);
     /// <summary>Copies or downloads the generated canvas PNG.</summary>
     /// <param name="copy">Whether to use the clipboard.</param>
     /// <returns>Whether the browser accepted the export.</returns>
@@ -83,7 +82,7 @@ public sealed class StudioService : IStudioService
     /// <inheritdoc />
     public async Task<string[]> InitializeAsync() => await _browser.InitializeAsync().ConfigureAwait(false);
     /// <inheritdoc />
-    public async Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, DotNetObjectReference<StudioViewModel> callback) =>
+    public async Task RenderAsync(string imageUrl, ZoneAdapter[] zones, bool editing, int selected, IStudioCanvasEvents callback) =>
         await _browser.RenderAsync(imageUrl, zones, editing, selected, callback).ConfigureAwait(false);
     /// <inheritdoc />
     public async Task<bool> ExportAsync(bool copy) => await _browser.ExportAsync(copy).ConfigureAwait(false);

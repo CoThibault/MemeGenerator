@@ -1,15 +1,13 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.JSInterop;
 
 namespace MemeGenerator.Client;
 
 /// <summary>Owns the catalogue, template editor and composition presentation state.</summary>
-public sealed class StudioViewModel : IDisposable
+public sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
 {
     private readonly IStudioService _service;
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly DotNetObjectReference<StudioViewModel> _callback;
     private ClientTemplateModel[] _models = Array.Empty<ClientTemplateModel>();
     private Guid _id;
     private UploadModel? _upload;
@@ -36,7 +34,7 @@ public sealed class StudioViewModel : IDisposable
 
     /// <summary>Creates the studio presentation state.</summary>
     /// <param name="service">Frontend actions.</param>
-    public StudioViewModel(IStudioService service) { _service = service; _callback = DotNetObjectReference.Create(this); }
+    public StudioViewModel(IStudioService service) { _service = service; }
     /// <summary>Loads preferences and the initial catalogue.</summary>
     /// <returns>Initialization completion.</returns>
     public async Task InitializeAsync()
@@ -139,8 +137,8 @@ public sealed class StudioViewModel : IDisposable
     {
         NeedsRender = false;
         if (ImageUrl.Length == 0) return;
-        try { await _service.RenderAsync(ImageUrl, Zones, Mode == "editor", Selected, _callback).ConfigureAwait(true); }
-        catch (JSException) { Error = "image_format"; Changed?.Invoke(); }
+        try { await _service.RenderAsync(ImageUrl, Zones, Mode == "editor", Selected, this).ConfigureAwait(true); }
+        catch (ClientOperationException exception) { Error = exception.Code; Changed?.Invoke(); }
     }
     /// <summary>Receives a completed pointer operation from the canvas editor.</summary>
     /// <param name="index">Zone index.</param>
@@ -148,10 +146,9 @@ public sealed class StudioViewModel : IDisposable
     /// <param name="y">Normalized top position.</param>
     /// <param name="width">Normalized width.</param>
     /// <param name="height">Normalized height.</param>
-    [JSInvokable]
     public void SetZone(int index, double x, double y, double width, double height)
     {
-        if (index < 0 || index >= Zones.Length) return;
+        if (_lifetime.IsCancellationRequested || index < 0 || index >= Zones.Length) return;
         var zone = Zones[index]; zone.X = x; zone.Y = y; zone.Width = width; zone.Height = height;
         Selected = index; Changed?.Invoke();
     }
@@ -199,9 +196,9 @@ public sealed class StudioViewModel : IDisposable
         try { await action().ConfigureAwait(true); }
         catch (ClientOperationException exception) { Error = exception.Code; Reference = exception.Reference; }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
-        catch (Exception exception) when (exception is HttpRequestException or JSException or TaskCanceledException) { Error = "connection"; }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException) { Error = "connection"; }
         finally { Busy = false; }
     }
     /// <inheritdoc />
-    public void Dispose() { _lifetime.Cancel(); _lifetime.Dispose(); _callback.Dispose(); }
+    public void Dispose() { _lifetime.Cancel(); _lifetime.Dispose(); }
 }
