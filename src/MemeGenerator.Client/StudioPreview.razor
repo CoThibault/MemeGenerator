@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Strings> L
+
+<section class="preview-panel">
+    <div class="panel-caption"><span>@L["Preview"]</span><span class="badge">PNG · 500 PX MAX</span></div>
+    <div class="canvas-wrap">
+        @if (Vm.ImageUrl.Length == 0)
+        {
+            <div class="placeholder"><span>▧</span>
+                <p>@L["ChooseImageHint"]</p></div>
+        }
+        <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")"
+                style="@(Vm.ImageUrl.Length == 0 ? "display:none" : "")"
+                aria-label="@L["Preview"]"></canvas>
+    </div>
+    <p class="preview-note">@L[Vm.Mode == "editor" ? "DragHint" : "LocalRender"]</p></section>
+
+@code {
+    /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
+    [CascadingParameter]
+    private StudioViewModel Vm { get; set; } = default!;
+}

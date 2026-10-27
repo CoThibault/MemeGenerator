@@ -1,5 +1,5 @@
+@using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
-@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
 @implements IDisposable
 @inject StudioViewModel Vm
@@ -103,122 +103,19 @@
     }
     else
     {
-        <button class="back" @onclick="Vm.Back">← @L["Back"]</button>
-        <div class="workspace-heading"><p
-                class="eyebrow">@L[Vm.Mode == "editor" ? "TemplateEditor" : "MemeComposer"]</p>
-            <h1>@(Vm.Mode == "editor" ? L[Vm.Existing ? "EditTemplate" : "NewTemplate"] : Vm.Name)</h1></div>
-        <div class="workspace grid gap-6 lg:grid-cols-2">
-            <section class="preview-panel">
-                <div class="panel-caption"><span>@L["Preview"]</span><span class="badge">PNG · 500 PX MAX</span></div>
-                <div class="canvas-wrap">
-                    @if (Vm.ImageUrl.Length == 0)
-                    {
-                        <div class="placeholder"><span>▧</span>
-                            <p>@L["ChooseImageHint"]</p></div>
-                    }
-                    <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")"
-                            style="@(Vm.ImageUrl.Length == 0 ? "display:none" : "")"
-                            aria-label="@L["Preview"]"></canvas>
-                </div>
-                <p class="preview-note">@L[Vm.Mode == "editor" ? "DragHint" : "LocalRender"]</p></section>
-            <section class="controls-panel">
-                @if (Vm.Mode == "editor")
-                {
-                    <label for="template-name">@L["Name"]</label>
-                    <input id="template-name" @bind="Vm.Name" @bind:event="oninput" maxlength="120"
-                           placeholder="@L["NamePlaceholder"]"/>
-                    <label for="image-input">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</label>
-                    <div class="upload">
-                        <span class="upload-icon" aria-hidden="true">⇧</span>
-                        <strong>@L["DropImage"]</strong>
-                        <span class="upload-action" aria-hidden="true">@L["BrowseImage"]</span>
-                        <InputFile id="image-input" OnChange="e => Vm.UploadAsync(e.File)"
-                                   accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy"
-                                   aria-describedby="image-limits"/>
-                        <small id="image-limits">@L["ImageLimits"]</small></div>
-                    <div class="section-heading compact"><h2>@L["Zones"]</h2>
-                        <button class="secondary" @onclick="Vm.AddZone"
-                                disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">＋ @L["Add"]</button>
-                    </div>
-                    <div class="zone-tabs">@for (var i = 0; i < Vm.Zones.Length; i++)
-                        {
-                            var index = i;
-                            <button class="@(Vm.Selected == index ? "active" : "")"
-                                    @onclick="() => SelectZone(index)">@(index + 1) · @Vm.Zones[index].Label</button>
-                        }
-                    </div>
-                    @if (Vm.Zones.Length > 0)
-                    {
-                        var zone = Vm.Zones[Vm.Selected];
-                        <label for="zone-label">@L["ZoneLabel"]</label>
-                        <input id="zone-label" @bind="zone.Label" @bind:event="oninput" maxlength="60"/>
-                        <div class="geometry grid grid-cols-2 gap-3">
-                            <label>@L["Left"]<input type="number" min="0" max="1" step="0.01" @bind="zone.X"
-                                                    @bind:after="Vm.Refresh"/></label>
-                            <label>@L["Top"]<input type="number" min="0" max="1" step="0.01" @bind="zone.Y"
-                                                   @bind:after="Vm.Refresh"/></label>
-                            <label>@L["Width"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Width"
-                                                     @bind:after="Vm.Refresh"/></label>
-                            <label>@L["Height"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Height"
-                                                      @bind:after="Vm.Refresh"/></label>
-                        </div>
-                        <p class="hint">@L["CoordinateHint"]</p>
-                        <button class="text-danger" @onclick="Vm.RemoveZone">@L["RemoveZone"]</button>
-                    }
-
-                    <button class="primary full" @onclick="Vm.SaveAsync"
-                            disabled="@(Vm.Busy || Vm.ImageUrl.Length == 0 || Vm.Zones.Length == 0)">@L["SaveTemplate"] →
-                    </button>
-                    @if (Vm.Existing)
-                    {
-                        <button class="text-danger full" @onclick="() => Vm.ConfirmDelete = true"
-                                disabled="@Vm.Busy">@L["DeleteTemplate"]</button>
-                    }
-                }
-                else
-                {
-                    <h2>@L["MakeItYours"]</h2>
-                    <p class="hint">@L["TextHint"]</p>
-                    @if (!Vm.ImpactAvailable)
-                    {
-                        <div class="notice warning">@L["ImpactMissing"]</div>
-                    }
-
-                    @for (var i = 0; i < Vm.Zones.Length; i++)
-                    {
-                        var zone = Vm.Zones[i];
-                        var field = $"caption-{i}";
-                        <label for="@field">@(i + 1). @zone.Label <span class="optional">@L["Optional"]</span></label>
-                        <textarea id="@field" rows="3" maxlength="500" @bind="zone.Text" @bind:event="oninput"
-                                  @bind:after="Vm.Refresh" placeholder="@L["TextPlaceholder"]"></textarea>
-                    }
-
-                    <p class="hint">@L["FitHint"]</p>
-                    <button class="primary full" @onclick="() => Vm.ExportAsync(true)"
-                            disabled="@Vm.Busy">@L["CopyImage"] ↗
-                    </button>
-                    <button class="secondary full" @onclick="() => Vm.ExportAsync(false)" disabled="@Vm.Busy">
-                        ↓ @L["Download"]</button>
-                }
-            </section>
-        </div>
+        <CascadingValue Value="Vm">
+            @if (Vm.Mode == "editor")
+            {
+                <TemplateEditorView OnAction="RunActionAsync" />
+            }
+            else
+            {
+                <MemeComposerView OnAction="RunActionAsync" />
+            }
+        </CascadingValue>
     }
 </main>
 <footer class="footer"><span>meme<span class="font-light">generator</span></span><span>@L["Footer"]</span></footer>
-@if (Vm.ConfirmDelete)
-{
-    <div class="modal-backdrop">
-        <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><h2
-                id="delete-title">@L["DeleteTemplate"]</h2>
-            <p>@L["DeleteWarning"]</p>
-            <div class="flex gap-3">
-                <button class="secondary" @onclick="() => Vm.ConfirmDelete = false">@L["Cancel"]</button>
-                <button class="danger" @onclick="Vm.DeleteAsync" disabled="@Vm.Busy">@L["Delete"]</button>
-            </div>
-        </section>
-    </div>
-}
-
 @code {
 
     /// <inheritdoc />
@@ -245,12 +142,12 @@
         StateHasChanged();
     }
 
-    /// <summary>Selects the zone whose controls should be displayed.</summary>
-    /// <param name="index">Selected zone index.</param>
-    private void SelectZone(int index)
+    /// <summary>Runs a view interaction so shared status and canvas rendering stay coordinated.</summary>
+    /// <param name="action">The view action to complete.</param>
+    /// <returns>Interaction completion.</returns>
+    private async Task RunActionAsync(Func<Task> action)
     {
-        Vm.Selected = index;
-        Vm.Refresh();
+        await action().ConfigureAwait(true);
     }
 
     /// <inheritdoc />
@@ -260,6 +157,3 @@
     }
 
 }
-
-
-

@@ -1,0 +1,95 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.Extensions.Localization
+@inherits StudioView
+@inject IStringLocalizer<Strings> L
+
+<button class="back" @onclick="() => RunAsync(Vm.Back)">← @L["Back"]</button>
+<div class="workspace-heading">
+    <p class="eyebrow">@L["TemplateEditor"]</p>
+    <h1>@L[Vm.Existing ? "EditTemplate" : "NewTemplate"]</h1>
+</div>
+<div class="workspace grid gap-6 lg:grid-cols-2">
+    <StudioPreview />
+    <section class="controls-panel">
+        <label for="template-name">@L["Name"]</label>
+        <input id="template-name" @bind="Vm.Name" @bind:event="oninput" maxlength="120"
+               placeholder="@L["NamePlaceholder"]"/>
+        <label for="image-input">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</label>
+        <div class="upload">
+            <span class="upload-icon" aria-hidden="true">⇧</span>
+            <strong>@L["DropImage"]</strong>
+            <span class="upload-action" aria-hidden="true">@L["BrowseImage"]</span>
+            <InputFile id="image-input" OnChange="e => RunAsync(() => Vm.UploadAsync(e.File))"
+                       accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy"
+                       aria-describedby="image-limits"/>
+            <small id="image-limits">@L["ImageLimits"]</small></div>
+        <div class="section-heading compact"><h2>@L["Zones"]</h2>
+            <button class="secondary" @onclick="() => RunAsync(Vm.AddZone)"
+                    disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">＋ @L["Add"]</button>
+        </div>
+        <div class="zone-tabs">@for (var i = 0; i < Vm.Zones.Length; i++)
+            {
+                var index = i;
+                <button class="@(Vm.Selected == index ? "active" : "")"
+                        @onclick="() => RunAsync(() => SelectZone(index))">@(index + 1) · @Vm.Zones[index].Label</button>
+            }
+        </div>
+        @if (Vm.Zones.Length > 0)
+        {
+            var zone = Vm.Zones[Vm.Selected];
+            <label for="zone-label">@L["ZoneLabel"]</label>
+            <input id="zone-label" @bind="zone.Label" @bind:event="oninput" maxlength="60"/>
+            <div class="geometry grid grid-cols-2 gap-3">
+                <label>@L["Left"]<input type="number" min="0" max="1" step="0.01" @bind="zone.X"
+                                        @bind:after="() => RunAsync(Vm.Refresh)"/></label>
+                <label>@L["Top"]<input type="number" min="0" max="1" step="0.01" @bind="zone.Y"
+                                       @bind:after="() => RunAsync(Vm.Refresh)"/></label>
+                <label>@L["Width"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Width"
+                                         @bind:after="() => RunAsync(Vm.Refresh)"/></label>
+                <label>@L["Height"]<input type="number" min="0.02" max="1" step="0.01" @bind="zone.Height"
+                                          @bind:after="() => RunAsync(Vm.Refresh)"/></label>
+            </div>
+            <p class="hint">@L["CoordinateHint"]</p>
+            <button class="text-danger" @onclick="() => RunAsync(Vm.RemoveZone)">@L["RemoveZone"]</button>
+        }
+
+        <button class="primary full" @onclick="() => RunAsync(Vm.SaveAsync)"
+                disabled="@(Vm.Busy || Vm.ImageUrl.Length == 0 || Vm.Zones.Length == 0)">@L["SaveTemplate"] →
+        </button>
+        @if (Vm.Existing)
+        {
+            <button class="text-danger full" @onclick="() => RunAsync(() => { Vm.ConfirmDelete = true; })"
+                    disabled="@Vm.Busy">@L["DeleteTemplate"]</button>
+        }
+    </section>
+</div>
+
+@if (Vm.ConfirmDelete)
+{
+    <div class="modal-backdrop">
+        <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><h2
+                id="delete-title">@L["DeleteTemplate"]</h2>
+            <p>@L["DeleteWarning"]</p>
+            <div class="flex gap-3">
+                <button class="secondary" @onclick="() => RunAsync(() => { Vm.ConfirmDelete = false; })">@L["Cancel"]</button>
+                <button class="danger" @onclick="() => RunAsync(Vm.DeleteAsync)" disabled="@Vm.Busy">@L["Delete"]</button>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
+    [CascadingParameter]
+    private StudioViewModel Vm { get; set; } = default!;
+
+    /// <summary>Selects the zone whose controls should be displayed.</summary>
+    /// <param name="index">Selected zone index.</param>
+    private void SelectZone(int index)
+    {
+        Vm.Selected = index;
+        Vm.Refresh();
+    }
+}
