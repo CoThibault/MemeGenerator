@@ -77,4 +77,5 @@
   <data name="error_unexpected" xml:space="preserve"><value>The operation could not be confirmed. Check the catalogue before retrying a save.</value></data>
   <data name="error_connection" xml:space="preserve"><value>Connection interrupted. Your input is kept. Check the catalogue before retrying a save.</value></data>
   <data name="error_clipboard" xml:space="preserve"><value>Clipboard access is unavailable or was denied. Use Download PNG, or open the app over HTTPS or localhost.</value></data>
+  <data name="DropImage" xml:space="preserve"><value>Drop your image here</value></data>
 </root>

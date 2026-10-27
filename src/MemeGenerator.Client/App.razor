@@ -129,9 +129,12 @@
                            placeholder="@L["NamePlaceholder"]"/>
                     <label for="image-input">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</label>
                     <div class="upload">
+                        <span class="upload-icon" aria-hidden="true">⇧</span>
+                        <strong>@L["DropImage"]</strong>
                         <InputFile id="image-input" OnChange="e => Vm.UploadAsync(e.File)"
-                                   accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy"/>
-                        <small>@L["ImageLimits"]</small></div>
+                                   accept="image/png,image/jpeg,image/webp" disabled="@Vm.Busy"
+                                   aria-describedby="image-limits"/>
+                        <small id="image-limits">@L["ImageLimits"]</small></div>
                     <div class="section-heading compact"><h2>@L["Zones"]</h2>
                         <button class="secondary" @onclick="Vm.AddZone"
                                 disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">＋ @L["Add"]</button>
