@@ -42,12 +42,6 @@
             }
             @if (Vm.Mode == "catalogue")
             {
-                <MudPaper Elevation="0" Class="pa-6 pa-sm-8">
-                    <MudText Typo="Typo.overline" Color="Color.Primary">@L["Eyebrow"]</MudText>
-                    <MudText Typo="Typo.h3">@L["HeroFirst"]</MudText>
-                    <MudText Typo="Typo.h3" Color="Color.Primary">@L["HeroSecond"]</MudText>
-                    <MudText Class="mt-4">@L["Intro"]</MudText>
-                </MudPaper>
                 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
                     <div>
                         <MudText Typo="Typo.h5">@L["Templates"] <MudChip T="int" Size="Size.Small">@Vm.Total</MudChip></MudText>
@@ -122,7 +116,7 @@
 @code {
     private readonly MudTheme _theme = new()
     {
-        PaletteLight = new PaletteLight { Primary = "#527832", Background = "#f7f8f4", Surface = "#ffffff" },
+        PaletteLight = new PaletteLight { Primary = "#527832", Background = "#f7f8f4", Surface = "#ffffff", AppbarBackground = "#eeeeee", AppbarText = "#1f2923" },
         PaletteDark = new PaletteDark { Primary = "#c3ee83", PrimaryContrastText = "#20321c", Background = "#151c18", Surface = "#202a23" },
         LayoutProperties = new LayoutProperties { DefaultBorderRadius = "12px" },
         Typography = new Typography { Default = new DefaultTypography { FontFamily = new[] { "system-ui", "sans-serif" } } }
