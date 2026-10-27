@@ -3,3 +3,8 @@
 .upload-icon { font-size:32px; color:var(--ink); }
 .upload:focus-within { outline:3px solid #73a936; outline-offset:4px; }
 .upload:has(input:disabled) { opacity:.45; }
+
+.upload input { cursor:pointer; }
+.upload input:disabled { cursor:wait; }
+.upload-action { padding:12px 19px; border:1px solid #a8ce70; border-radius:9px; background:var(--accent); color:#20321c; font-size:14px; font-weight:650; }
+.upload:has(input:not(:disabled)):hover .upload-action { background:#b2e16a; }

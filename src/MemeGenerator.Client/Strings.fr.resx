@@ -78,4 +78,5 @@
   <data name="error_connection" xml:space="preserve"><value>Connexion interrompue. Votre saisie est conservée. Vérifiez le catalogue avant de réessayer un enregistrement.</value></data>
   <data name="error_clipboard" xml:space="preserve"><value>Le presse-papier est indisponible ou refusé. Utilisez Télécharger le PNG, ou ouvrez l’application en HTTPS ou sur localhost.</value></data>
   <data name="DropImage" xml:space="preserve"><value>Déposez votre image ici</value></data>
+  <data name="BrowseImage" xml:space="preserve"><value>Choisir un fichier</value></data>
 </root>
