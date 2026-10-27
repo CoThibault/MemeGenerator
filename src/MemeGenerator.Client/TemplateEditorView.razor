@@ -17,6 +17,13 @@
                     <CustomContent>
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="context.OpenFilePickerAsync" Disabled="@Vm.Busy">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</MudButton>
                     </CustomContent>
+                    <SelectedTemplate Context="file">
+                        @if (file is not null)
+                        {
+                            <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Class="ma-0 py-2"
+                                     Style="height: auto; white-space: normal; overflow-wrap: anywhere;">@file.Name</MudChip>
+                        }
+                    </SelectedTemplate>
                 </MudFileUpload>
                 <MudText Typo="Typo.caption">@L["ImageLimits"]</MudText>
                 <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
