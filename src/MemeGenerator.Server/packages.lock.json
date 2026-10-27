@@ -51,6 +51,11 @@
         "resolved": "2.12.2",
         "contentHash": "ZkT7qiJe0Kj0+DTZOZo+xrDy1kNmdsWFQVPIQLNx9ZJ0T9cB2LG7r+Bi60so8/+yg1nkS7QCPadrzsTG4VPKrA=="
       },
+      "MudBlazor": {
+        "type": "Transitive",
+        "resolved": "9.11.0",
+        "contentHash": "hboxF5cQuMYjB0w6+tScmNt0ACuoCu35TGPsCmCq8OeQgvtPtzQ1s9auAOrINj/J6I/ZyBB1rmUzrcMKj14RFA=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "10.0.3",
@@ -70,7 +75,8 @@
         "type": "Project",
         "dependencies": {
           "MemeGenerator.Contracts": "[1.0.0, )",
-          "Microsoft.AspNetCore.Components.WebAssembly": "[10.0.13, )"
+          "Microsoft.AspNetCore.Components.WebAssembly": "[10.0.13, )",
+          "MudBlazor": "[9.11.0, )"
         }
       },
       "memegenerator.contracts": {

@@ -13,7 +13,7 @@ Approved on 25 October 2026. This document supplements the product requirements;
 
 ## Implementation mechanisms
 
-Tailwind uses its official standalone CLI, without Node/npm. External .NET libraries use NuGet.
+MudBlazor 9.11.0 supplies UI components, responsive layout utilities and light/dark themes through NuGet. Tailwind and its build script are removed. Custom CSS is limited to canvas sizing, visibility and pointer behavior; branding uses the MudBlazor theme. System fonts are used without external font requests. MudBlazor is MIT-licensed; its net10.0 dependencies resolve to the existing Microsoft 10.0.13 packages under MIT. See the retained third-party notices.
 
 Additional storage recovery, configuration and dependency decisions will be recorded here as implementation establishes them.
 

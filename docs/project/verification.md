@@ -100,3 +100,12 @@ The local database contains synthetic test templates from the smoke checks; they
 These are local commits for human review; no remote push or merge is part of the delivery.
 
 A final startup-script check exposed a Windows PowerShell localhost resolution delay exceeding the original two-second probe timeout. The script now probes the configured IPv4 bind address directly with a five-second timeout; the complete Windows PowerShell startup passed after that correction (exit code 0, Ready: http://localhost:8080).
+
+## MudBlazor migration verification (27 October 2026)
+
+- Replaced the Tailwind UI with MudBlazor 9.11.0 components and a green light/dark theme. Removed the Tailwind source, generated stylesheet, build script and obsolete license; the replacement stylesheet contains only canvas sizing, visibility and pointer rules.
+- Verified the official package's MIT license and net10.0 dependency group, updated the affected lock files, and retained its license. Existing Microsoft dependencies remain at 10.0.13.
+- Full solution build succeeded with zero warnings and errors; all 40 unit tests passed. Full Release container publication and Compose startup succeeded with existing data volumes retained.
+- Browser smoke checks confirmed catalogue loading, opening a saved template, live caption rendering, the download-start acknowledgement, editor controls, and opening/cancelling the MudBlazor deletion dialog. No stored template was modified or deleted during these checks.
+- The user accepted the initial visual direction and requested completion without detailed visual comparison. No screenshot comparison campaign or full responsive/accessibility audit was performed. Upload/save, clipboard payload, pagination, and the storage integration suite were not re-exercised for this UI migration; those remain limits of this change's verification.
+- Local commit for human review only; no push, merge or publication to production.

@@ -88,11 +88,9 @@ dotnet build MemeGenerator.sln --no-restore
 dotnet test tests/MemeGenerator.UnitTests --no-restore
 dotnet test tests/MemeGenerator.IntegrationTests --no-restore
 dotnet list MemeGenerator.sln package --vulnerable --include-transitive
-# Only after changing Tailwind inputs:
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Styles.ps1
 ```
 
-Integration tests require Docker and start disposable real PostgreSQL/SeaweedFS instances. The Tailwind script downloads the pinned official standalone CLI into ignored `LOCAL/tools`; generated CSS is checked in so normal .NET builds do not need the CLI.
+Integration tests require Docker and start disposable real PostgreSQL/SeaweedFS instances. MudBlazor assets are supplied by NuGet; no separate CSS compilation or Node/npm installation is required.
 
 See [verification results and remaining limits](docs/project/verification.md), [implementation decisions](docs/project/implementation.md), [architecture](docs/project/architecture.md), and [deployment](docs/project/deployment.md). Tests use xUnit and NSubstitute. Contracts, internal models, persistence objects and presentation adapters have separate responsibilities.
 

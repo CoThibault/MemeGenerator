@@ -1,41 +1,34 @@
 @using Microsoft.AspNetCore.Components
-@using Microsoft.AspNetCore.Components.Web
 @using Microsoft.Extensions.Localization
 @inherits StudioView
 @inject IStringLocalizer<Strings> L
 
-<button class="back" @onclick="() => RunAsync(Vm.Back)">← @L["Back"]</button>
-<div class="workspace-heading">
-    <p class="eyebrow">@L["MemeComposer"]</p>
-    <h1>@Vm.Name</h1>
-</div>
-<div class="workspace grid gap-6 lg:grid-cols-2">
-    <StudioPreview />
-    <section class="controls-panel">
-        <h2>@L["MakeItYours"]</h2>
-        <p class="hint">@L["TextHint"]</p>
-        @if (!Vm.ImpactAvailable)
-        {
-            <div class="notice warning">@L["ImpactMissing"]</div>
-        }
-
-        @for (var i = 0; i < Vm.Zones.Length; i++)
-        {
-            var zone = Vm.Zones[i];
-            var field = $"caption-{i}";
-            <label for="@field">@(i + 1). @zone.Label <span class="optional">@L["Optional"]</span></label>
-            <textarea id="@field" rows="3" maxlength="500" @bind="zone.Text" @bind:event="oninput"
-                      @bind:after="() => RunAsync(Vm.Refresh)" placeholder="@L["TextPlaceholder"]"></textarea>
-        }
-
-        <p class="hint">@L["FitHint"]</p>
-        <button class="primary full" @onclick="() => RunAsync(() => Vm.ExportAsync(true))"
-                disabled="@Vm.Busy">@L["CopyImage"] ↗
-        </button>
-        <button class="secondary full" @onclick="() => RunAsync(() => Vm.ExportAsync(false))" disabled="@Vm.Busy">
-            ↓ @L["Download"]</button>
-    </section>
-</div>
+<MudButton Class="align-self-start" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="() => RunAsync(Vm.Back)">@L["Back"]</MudButton>
+<MudText Typo="Typo.overline" Color="Color.Primary">@L["MemeComposer"]</MudText>
+<MudText Typo="Typo.h4">@Vm.Name</MudText>
+<MudGrid>
+    <MudItem xs="12" md="6"><StudioPreview /></MudItem>
+    <MudItem xs="12" md="6">
+        <MudPaper Outlined="true" Class="pa-5">
+            <MudStack Spacing="4">
+                <MudText Typo="Typo.h6">@L["MakeItYours"]</MudText>
+                <MudText Typo="Typo.body2">@L["TextHint"]</MudText>
+                @if (!Vm.ImpactAvailable)
+                {
+                    <MudAlert Severity="Severity.Warning">@L["ImpactMissing"]</MudAlert>
+                }
+                @for (var i = 0; i < Vm.Zones.Length; i++)
+                {
+                    var zone = Vm.Zones[i];
+                    <MudTextField T="string" @bind-Value="zone.Text" @bind-Value:after="() => RunAsync(Vm.Refresh)" Immediate="true" Lines="3" MaxLength="500" Label="@($"{i + 1}. {zone.Label}")" HelperText="@L["Optional"]" Placeholder="@L["TextPlaceholder"]" Variant="Variant.Outlined" />
+                }
+                <MudText Typo="Typo.caption">@L["FitHint"]</MudText>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" StartIcon="@Icons.Material.Filled.ContentCopy" OnClick="() => RunAsync(() => Vm.ExportAsync(true))" Disabled="@Vm.Busy">@L["CopyImage"]</MudButton>
+                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Filled.Download" OnClick="() => RunAsync(() => Vm.ExportAsync(false))" Disabled="@Vm.Busy">@L["Download"]</MudButton>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
 
 @code {
     /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>

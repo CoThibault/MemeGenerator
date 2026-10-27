@@ -6,117 +6,127 @@
 @inject IStringLocalizer<Strings> L
 
 <PageTitle>MemeGenerator · @L["Studio"]</PageTitle>
-<header class="topbar">
-    <button class="brand" @onclick="Vm.Back" aria-label="MemeGenerator"><span class="brand-icon">m.</span> meme<span
-            class="font-light">generator</span><span class="badge">STUDIO</span></button>
-    <div class="flex items-center gap-3">
-        <label class="sr-only" for="language">@L["Language"]</label>
-        <select id="language" class="language" value="@Vm.Language"
-                @onchange="e => Vm.LanguageAsync(e.Value!.ToString()!)">
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-        </select>
-        <button class="icon-button" @onclick="Vm.ThemeAsync"
-                aria-label="@L["ToggleTheme"]">@(Vm.Theme == "dark" ? "☀" : "☾")</button>
-    </div>
-</header>
-<main class="shell" aria-busy="@Vm.Busy">
-    @if (Vm.Error is not null)
-    {
-        <div class="notice error" role="alert">@L["error_" + Vm.Error]
-            @if (Vm.Reference is not null)
+<MudThemeProvider Theme="_theme" IsDarkMode="@(Vm.Theme == "dark")" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudLayout>
+    <MudAppBar Fixed="false" Elevation="0" Color="Color.Surface">
+        <MudButton OnClick="Vm.Back" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AutoAwesome">MemeGenerator</MudButton>
+        <MudSpacer />
+        <MudMenu Label="@Vm.Language.ToUpperInvariant()" aria-label="@L["Language"]">
+            <MudMenuItem OnClick="@(() => Vm.LanguageAsync("en"))">English</MudMenuItem>
+            <MudMenuItem OnClick="@(() => Vm.LanguageAsync("fr"))">Français</MudMenuItem>
+        </MudMenu>
+        <MudIconButton Icon="@(Vm.Theme == "dark" ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" OnClick="Vm.ThemeAsync" aria-label="@L["ToggleTheme"]" />
+    </MudAppBar>
+    <MudContainer MaxWidth="MaxWidth.Large" Class="py-6" aria-busy="@Vm.Busy">
+        <MudStack Spacing="4">
+            @if (Vm.Error is not null)
             {
-                <small>@L["Reference"]: @Vm.Reference</small>
+                <MudAlert Severity="Severity.Error" role="alert">
+                    @L["error_" + Vm.Error]
+                    @if (Vm.Reference is not null)
+                    {
+                        <MudText Typo="Typo.caption">@L["Reference"]: @Vm.Reference</MudText>
+                    }
+                </MudAlert>
             }
-        </div>
-    }
-    @if (Vm.Success is not null)
-    {
-        <div class="notice success" role="status">@L[Vm.Success]</div>
-    }
-    @if (Vm.Busy)
-    {
-        <div class="busy" role="status">@L["Working"]</div>
-    }
-    @if (Vm.Mode == "catalogue")
-    {
-        <section class="hero">
-            <div><p class="eyebrow">@L["Eyebrow"]</p>
-                <h1>@L["HeroFirst"]<br/><span>@L["HeroSecond"]</span></h1>
-                <p class="intro">@L["Intro"]</p></div>
-            <div class="hero-art" aria-hidden="true">
-                <div class="art-card back">:)</div>
-                <div class="art-card front"><span>YOUR TEXT</span><strong>YOUR MEME.</strong><i>✳</i></div>
-            </div>
-        </section>
-        <section class="catalogue" aria-label="@L["Templates"]">
-            <div class="section-heading">
-                <div><h2>@L["Templates"] <span class="count">@Vm.Total</span></h2>
-                    <p>@L["CatalogueHint"]</p></div>
-                <button class="primary" @onclick="Vm.Create" disabled="@Vm.Busy">＋ @L["NewTemplate"]</button>
-            </div>
-            <form class="search-row" @onsubmit="() => Vm.BrowseAsync()" @onsubmit:preventDefault><label class="sr-only"
-                                                                                                        for="search">@L["Search"]</label><input
-                    id="search" @bind="Vm.Search" @bind:event="oninput" maxlength="120" placeholder="@L["Search"]"/>
-                <button class="secondary" type="submit" disabled="@Vm.Busy">@L["SearchButton"]</button>
-            </form>
-            @if (Vm.Templates.Length == 0 && !Vm.Busy)
+            @if (Vm.Success is not null)
             {
-                <div class="empty"><span class="empty-icon">▧</span>
-                    <h3>@L[Vm.Search.Length == 0 ? "EmptyTitle" : "NoResults"]</h3>
-                    <p>@L["EmptyHint"]</p>
-                    <button class="secondary" @onclick="Vm.Create">@L["NewTemplate"]</button>
-                </div>
+                <MudAlert Severity="Severity.Success" role="status">@L[Vm.Success]</MudAlert>
             }
-            <div class="template-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach (var card in Vm.Templates)
+            @if (Vm.Busy)
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@L["Working"]" />
+            }
+            @if (Vm.Mode == "catalogue")
+            {
+                <MudPaper Elevation="0" Class="pa-6 pa-sm-8">
+                    <MudText Typo="Typo.overline" Color="Color.Primary">@L["Eyebrow"]</MudText>
+                    <MudText Typo="Typo.h3">@L["HeroFirst"]</MudText>
+                    <MudText Typo="Typo.h3" Color="Color.Primary">@L["HeroSecond"]</MudText>
+                    <MudText Class="mt-4">@L["Intro"]</MudText>
+                </MudPaper>
+                <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <div>
+                        <MudText Typo="Typo.h5">@L["Templates"] <MudChip T="int" Size="Size.Small">@Vm.Total</MudChip></MudText>
+                        <MudText Typo="Typo.body2">@L["CatalogueHint"]</MudText>
+                    </div>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="Vm.Create" Disabled="@Vm.Busy">@L["NewTemplate"]</MudButton>
+                </MudStack>
+                <form @onsubmit="() => Vm.BrowseAsync()" @onsubmit:preventDefault>
+                    <MudStack Row="true" AlignItems="AlignItems.Center">
+                        <MudTextField T="string" @bind-Value="Vm.Search" Immediate="true" MaxLength="120" Label="@L["Search"]" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Disabled="@Vm.Busy">@L["SearchButton"]</MudButton>
+                    </MudStack>
+                </form>
+                @if (Vm.Templates.Length == 0 && !Vm.Busy)
                 {
-                    <article class="template-card" @key="card.Id">
-                        <button class="card-image" @onclick="() => Vm.Open(card.Id, false)"
-                                aria-label="@(L["UseTemplate"] + ": " + card.Name)"><img src="@card.ImageUrl"
-                                                                                         alt="@card.Name"
-                                                                                         loading="lazy"/></button>
-                        <div class="card-body">
-                            <div><h3>@card.Name</h3>
-                                <p>@card.ZoneCount @L["TextZones"]</p></div>
-                            <button class="icon-button" @onclick="() => Vm.Open(card.Id, true)"
-                                    aria-label="@(L["Edit"] + ": " + card.Name)">✎
-                            </button>
-                        </div>
-                        <button class="card-action"
-                                @onclick="() => Vm.Open(card.Id, false)">@L["UseTemplate"] <span>↗</span></button>
-                    </article>
+                    <MudPaper Outlined="true" Class="pa-8">
+                        <MudStack AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Large" Color="Color.Primary" />
+                            <MudText Typo="Typo.h6">@L[Vm.Search.Length == 0 ? "EmptyTitle" : "NoResults"]</MudText>
+                            <MudText>@L["EmptyHint"]</MudText>
+                            <MudButton OnClick="Vm.Create" Color="Color.Primary">@L["NewTemplate"]</MudButton>
+                        </MudStack>
+                    </MudPaper>
                 }
-            </div>
-            @if (Vm.Total > 12)
-            {
-                <nav class="pagination" aria-label="@L["Pages"]">
-                    <button class="secondary" disabled="@(Vm.Page == 1 || Vm.Busy)"
-                            @onclick="() => Vm.BrowseAsync(Vm.Page - 1)">← @L["Previous"]</button>
-                    <span>@Vm.Page / @((Vm.Total + 11) / 12)</span>
-                    <button class="secondary" disabled="@(Vm.Page * 12 >= Vm.Total || Vm.Busy)"
-                            @onclick="() => Vm.BrowseAsync(Vm.Page + 1)">@L["Next"] →
-                    </button>
-                </nav>
-            }
-        </section>
-    }
-    else
-    {
-        <CascadingValue Value="Vm">
-            @if (Vm.Mode == "editor")
-            {
-                <TemplateEditorView OnAction="RunActionAsync" />
+                <MudGrid>
+                    @foreach (var card in Vm.Templates)
+                    {
+                        <MudItem xs="12" sm="6" md="4" @key="card.Id">
+                            <MudCard Outlined="true">
+                                <MudButton FullWidth="true" OnClick="() => Vm.Open(card.Id, false)" aria-label="@(L["UseTemplate"] + ": " + card.Name)"><MudImage Src="@card.ImageUrl" Height="220" ObjectFit="ObjectFit.Contain" Alt="@card.Name" Class="mud-width-full" /></MudButton>
+                                <MudCardContent>
+                                    <MudText Typo="Typo.h6">@card.Name</MudText>
+                                    <MudText Typo="Typo.body2">@card.ZoneCount @L["TextZones"]</MudText>
+                                </MudCardContent>
+                                <MudCardActions>
+                                    <MudButton Color="Color.Primary" OnClick="() => Vm.Open(card.Id, false)" EndIcon="@Icons.Material.Filled.ArrowForward">@L["UseTemplate"]</MudButton>
+                                    <MudSpacer />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Vm.Open(card.Id, true)" aria-label="@(L["Edit"] + ": " + card.Name)" />
+                                </MudCardActions>
+                            </MudCard>
+                        </MudItem>
+                    }
+                </MudGrid>
+                @if (Vm.Total > 12)
+                {
+                    <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" aria-label="@L["Pages"]">
+                        <MudButton Disabled="@(Vm.Page == 1 || Vm.Busy)" OnClick="() => Vm.BrowseAsync(Vm.Page - 1)">@L["Previous"]</MudButton>
+                        <MudText>@Vm.Page / @((Vm.Total + 11) / 12)</MudText>
+                        <MudButton Disabled="@(Vm.Page * 12 >= Vm.Total || Vm.Busy)" OnClick="() => Vm.BrowseAsync(Vm.Page + 1)">@L["Next"]</MudButton>
+                    </MudStack>
+                }
             }
             else
             {
-                <MemeComposerView OnAction="RunActionAsync" />
+                <CascadingValue Value="Vm">
+                    @if (Vm.Mode == "editor")
+                    {
+                        <TemplateEditorView OnAction="RunActionAsync" />
+                    }
+                    else
+                    {
+                        <MemeComposerView OnAction="RunActionAsync" />
+                    }
+                </CascadingValue>
             }
-        </CascadingValue>
-    }
-</main>
-<footer class="footer"><span>meme<span class="font-light">generator</span></span><span>@L["Footer"]</span></footer>
+            <MudDivider Class="mt-6" />
+            <MudText Typo="Typo.caption" Align="Align.Center">MemeGenerator · @L["Footer"]</MudText>
+        </MudStack>
+    </MudContainer>
+</MudLayout>
+
 @code {
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight { Primary = "#527832", Background = "#f7f8f4", Surface = "#ffffff" },
+        PaletteDark = new PaletteDark { Primary = "#c3ee83", PrimaryContrastText = "#20321c", Background = "#151c18", Surface = "#202a23" },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "12px" },
+        Typography = new Typography { Default = new DefaultTypography { FontFamily = new[] { "system-ui", "sans-serif" } } }
+    };
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -132,7 +142,6 @@
             await Vm.InitializeAsync().ConfigureAwait(true);
             StateHasChanged();
         }
-
         if (Vm.NeedsRender) await Vm.RenderAsync().ConfigureAwait(true);
     }
 
@@ -155,5 +164,4 @@
     {
         Vm.Changed -= OnChanged;
     }
-
 }

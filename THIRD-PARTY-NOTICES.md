@@ -79,7 +79,7 @@ The integration test project also resolves the two 10.0.0 abstractions packages 
 ## Build tools and services
 
 - .NET SDK 10.0.100 and ASP.NET/.NET runtime 10.0.13: MIT core projects; retain the notices already shipped in the official Microsoft images, including component-specific third-party notices. Runtime dependencies are maintained with the runtime distribution.
-- Tailwind CSS standalone CLI 4.3.3: MIT; generated CSS retains its banner. No npm dependency tree is installed.
+- [MudBlazor 9.11.0](https://www.nuget.org/packages/MudBlazor/9.11.0): MIT, Copyright 2026 MudBlazor. License retained in `docs/licenses/MudBlazor-9.11.0-LICENSE.txt`. The net10.0 dependency group uses the existing Microsoft ASP.NET Core and localization packages (resolved to 10.0.13, MIT).
 - PostgreSQL 18.6: PostgreSQL license (preselected architecture component).
 - SeaweedFS 4.50: Apache-2.0; official container retains its upstream contents.
 - Caddy 2.11.7: Apache-2.0; official container retains its upstream contents.

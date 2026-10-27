@@ -47,7 +47,7 @@ Additional license sources:
 - AWS SDK: https://github.com/aws/aws-sdk-net/blob/main/License.txt and Notice.txt
 - StbImageSharp: package 2.30.16 metadata at source commit 125af70cb557033f2c46aec8e82eaaf72ac49817 declares Unlicense OR MIT; the upstream README confirms the MIT alternative. Original stb notices: https://github.com/nothings/stb/blob/master/LICENSE
 - .NET: https://github.com/dotnet/runtime/blob/v10.0.13/LICENSE.TXT; package-specific third-party notices copied above.
-- Tailwind: https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/LICENSE
+- MudBlazor: LICENSE from the official MudBlazor 9.11.0 NuGet package (MIT), retained as MudBlazor-9.11.0-LICENSE.txt.
 - xUnit abstractions: https://github.com/xunit/abstractions.xunit/blob/main/license.txt
 - NSubstitute, SSH.NET, SharpZipLib and OpenAPI.NET: license files from their official repositories (nsubstitute/NSubstitute, sshnet/SSH.NET, icsharpcode/SharpZipLib, microsoft/OpenAPI.NET).
 - Apache license text: https://www.apache.org/licenses/LICENSE-2.0.txt

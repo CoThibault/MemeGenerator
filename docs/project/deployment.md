@@ -4,7 +4,7 @@ The local Compose environment is implemented. Production hosting, TLS domain, ex
 
 ## Pinned components
 
-.NET SDK 10.0.100 (user-selected installed SDK); ASP.NET and WASM runtime 10.0.13; PostgreSQL 18.6-alpine; SeaweedFS 4.50; Caddy 2.11.7-alpine; Tailwind standalone 4.3.3. NuGet versions and license metadata are listed in [third-party notices](../../THIRD-PARTY-NOTICES.md). Update runtime security patches before exposure and revalidate lock files and containers when updating.
+.NET SDK 10.0.100 (user-selected installed SDK); ASP.NET and WASM runtime 10.0.13; PostgreSQL 18.6-alpine; SeaweedFS 4.50; Caddy 2.11.7-alpine; MudBlazor 9.11.0. NuGet versions and license metadata are listed in [third-party notices](../../THIRD-PARTY-NOTICES.md). Update runtime security patches before exposure and revalidate lock files and containers when updating.
 
 ## Networking and storage
 

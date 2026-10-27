@@ -7,7 +7,7 @@ This is the target architecture for MemeGenerator. Product behavior and access p
 | Responsibility | Selection |
 | --- | --- |
 | Language and server | C# / .NET 10 LTS; pinned versions in [deployment](deployment.md). |
-| Frontend | Blazor WebAssembly, responsive HTML and Tailwind. |
+| Frontend | Blazor WebAssembly, MudBlazor components and responsive layout. |
 | Frontend hosting | Served by the .NET server. |
 | API | ASP.NET Core Minimal API. |
 | Template and text-zone metadata | PostgreSQL. |
