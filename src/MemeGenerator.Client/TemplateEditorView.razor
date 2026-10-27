@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
 @using Microsoft.Extensions.Localization
 @inherits StudioView
 @inject IStringLocalizer<Strings> L
@@ -8,20 +9,40 @@
 <MudText Typo="Typo.overline" Color="Color.Primary">@L["TemplateEditor"]</MudText>
 <MudText Typo="Typo.h4">@L[Vm.Existing ? "EditTemplate" : "NewTemplate"]</MudText>
 <MudGrid>
-    <MudItem xs="12" md="6"><StudioPreview /></MudItem>
+    <MudItem xs="12" md="6">
+        <StudioPreview>
+            <EmptyContent>
+                <MudFileUpload T="IBrowserFile" DragAndDrop="true" @bind-Dragging="_dragging"
+                               FilesChanged="UploadAsync" Accept="image/png,image/jpeg,image/webp"
+                               Disabled="@Vm.Busy" Class="mud-width-full">
+                    <CustomContent>
+                        <MudPaper Outlined="true" MinHeight="240px"
+                                  Class="@($"pa-6 d-flex flex-column justify-center align-center gap-4 mud-border-primary {(_dragging ? "border-solid border-2" : "border-dashed")}")"
+                                  @ondragenter="() => { if (!Vm.Busy) _dragging = true; }">
+                            <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" Color="Color.Primary" />
+                            <MudText Align="Align.Center">@L["DropImage"]</MudText>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="context.OpenFilePickerAsync" Disabled="@Vm.Busy">@L["BrowseImage"]</MudButton>
+                            <MudText Typo="Typo.caption" Align="Align.Center">@L["ImageLimits"]</MudText>
+                        </MudPaper>
+                    </CustomContent>
+                    <SelectedTemplate />
+                </MudFileUpload>
+            </EmptyContent>
+        </StudioPreview>
+    </MudItem>
     <MudItem xs="12" md="6">
         <MudPaper Outlined="true" Class="pa-5">
             <MudStack Spacing="4">
                 <MudTextField T="string" @bind-Value="Vm.Name" Immediate="true" MaxLength="120" Label="@L["Name"]" Placeholder="@L["NamePlaceholder"]" Variant="Variant.Outlined" />
-                <MudFileUpload T="IBrowserFile" FilesChanged="file => RunAsync(() => Vm.UploadAsync(file))" Accept="image/png,image/jpeg,image/webp" Disabled="@Vm.Busy">
+                <MudFileUpload T="IBrowserFile" FilesChanged="UploadAsync" Accept="image/png,image/jpeg,image/webp" Disabled="@Vm.Busy">
                     <CustomContent>
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="context.OpenFilePickerAsync" Disabled="@Vm.Busy">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</MudButton>
                     </CustomContent>
-                    <SelectedTemplate Context="file">
-                        @if (file is not null)
+                    <SelectedTemplate>
+                        @if (Vm.SelectedFileName.Length > 0)
                         {
                             <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Class="ma-0 mt-3 py-2"
-                                     Style="height: auto; white-space: normal; overflow-wrap: anywhere;">@file.Name</MudChip>
+                                     Style="height: auto; white-space: normal; overflow-wrap: anywhere;">@Vm.SelectedFileName</MudChip>
                         }
                     </SelectedTemplate>
                 </MudFileUpload>
@@ -70,10 +91,23 @@
 
 @code {
     private readonly DialogOptions _deleteOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+    private bool _dragging;
 
     /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
     [CascadingParameter]
     private StudioViewModel Vm { get; set; } = default!;
+
+    /// <summary>Imports a file from either picker and refreshes the shared preview.</summary>
+    /// <param name="file">Selected file, or null when selection is cleared.</param>
+    /// <returns>Import completion.</returns>
+    private async Task UploadAsync(IBrowserFile? file)
+    {
+        _dragging = false;
+        if (file is not null)
+        {
+            await RunAsync(() => Vm.UploadAsync(file)).ConfigureAwait(true);
+        }
+    }
 
     /// <summary>Selects the zone whose controls should be displayed.</summary>
     /// <param name="index">Selected zone index.</param>

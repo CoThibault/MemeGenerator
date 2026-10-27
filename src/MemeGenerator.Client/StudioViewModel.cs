@@ -24,6 +24,9 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
 
     public string ImageUrl { get; private set; } = "";
 
+    /// <summary>Gets the original name of the last successfully imported image.</summary>
+    public string SelectedFileName { get; private set; } = "";
+
     public string Language { get; private set; } = "en";
 
     public string Theme { get; private set; } = "light";
@@ -122,7 +125,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
     public void Open(Guid id, bool editing)
     {
         var model = _models.Single(m => m.Id == id);
-        _id = id; Name = model.Name; ImageUrl = model.ImageUrl; _upload = null;
+        _id = id; Name = model.Name; ImageUrl = model.ImageUrl; _upload = null; SelectedFileName = "";
         Zones = model.Zones.Select(PresentationMapper.ToAdapterFromModel).ToArray();
         Selected = 0; Mode = editing ? "editor" : "composer"; Error = null; Success = null; ConfirmDelete = false; NeedsRender = true;
     }
@@ -130,7 +133,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
     /// <summary>Starts a new template definition.</summary>
     public void Create()
     {
-        _id = Guid.Empty; Name = ""; ImageUrl = ""; _upload = null; Zones = Array.Empty<ZoneAdapter>();
+        _id = Guid.Empty; Name = ""; ImageUrl = ""; _upload = null; SelectedFileName = ""; Zones = Array.Empty<ZoneAdapter>();
         Mode = "editor"; Error = null; Success = null; ConfirmDelete = false;
     }
 
@@ -146,6 +149,7 @@ internal sealed class StudioViewModel : IDisposable, IStudioCanvasEvents
         {
             _upload = await _service.ReadImageAsync(file, _lifetime.Token).ConfigureAwait(true);
             ImageUrl = _upload.PreviewUrl;
+            SelectedFileName = file.Name;
             Zones = new[] { new ZoneAdapter { Label = Language == "fr" ? "Texte 1" : "Caption 1", X = 0.05, Y = 0.05, Width = 0.9, Height = 0.25 } };
             Selected = 0; NeedsRender = true;
         }).ConfigureAwait(true);

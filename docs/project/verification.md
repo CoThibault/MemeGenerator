@@ -109,3 +109,12 @@ A final startup-script check exposed a Windows PowerShell localhost resolution d
 - Browser smoke checks confirmed catalogue loading, opening a saved template, live caption rendering, the download-start acknowledgement, editor controls, and opening/cancelling the MudBlazor deletion dialog. No stored template was modified or deleted during these checks.
 - The user accepted the initial visual direction and requested completion without detailed visual comparison. No screenshot comparison campaign or full responsive/accessibility audit was performed. Upload/save, clipboard payload, pagination, and the storage integration suite were not re-exercised for this UI migration; those remain limits of this change's verification.
 - Local commit for human review only; no push, merge or publication to production.
+
+## Empty-preview upload verification (27 October 2026)
+
+- Added a MudBlazor single-file drop area through optional empty content in the shared preview. The drop input is removed when an image is accepted, keeping canvas editing separate from file dropping. The existing IMAGE picker remains available for replacement.
+- Both inputs use the same view action and ViewModel import pipeline. The ViewModel owns the original filename of the accepted image, preserves it on rejected replacement, and clears it when creating or opening another template.
+- Solution compilation succeeded. After resolving analyzer warnings, the unit-test build completed without warnings and all 43 tests passed, including three filename-state regression tests. Release container build and Compose startup succeeded with existing volumes retained.
+- Browser checks exercised selection from the empty preview, disappearance of the drop area, canvas display, shared filename display, and replacement through IMAGE with a long filename. No template was saved or deleted.
+- The physical drag gesture from the operating-system file explorer was not exercised; the implementation uses MudBlazor 9.11.0 drag handling. Storage integration tests were not rerun for this presentation change.
+- New local commit for human review; no push or merge.

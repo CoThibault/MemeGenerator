@@ -11,10 +11,17 @@
         <MudPaper Elevation="0" Class="pa-3 d-flex justify-center align-center overflow-hidden" MinHeight="270px">
             @if (Vm.ImageUrl.Length == 0)
             {
-                <MudStack AlignItems="AlignItems.Center">
-                    <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Large" />
-                    <MudText Typo="Typo.body2">@L["ChooseImageHint"]</MudText>
-                </MudStack>
+                @if (EmptyContent is not null)
+                {
+                    @EmptyContent
+                }
+                else
+                {
+                    <MudStack AlignItems="AlignItems.Center">
+                        <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Large" />
+                        <MudText Typo="Typo.body2">@L["ChooseImageHint"]</MudText>
+                    </MudStack>
+                }
             }
             <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")" hidden="@(Vm.ImageUrl.Length == 0)" aria-label="@L["Preview"]"></canvas>
         </MudPaper>
@@ -23,6 +30,10 @@
 </MudPaper>
 
 @code {
+    /// <summary>Gets or sets optional content displayed before an image is loaded.</summary>
+    [Parameter]
+    public RenderFragment? EmptyContent { get; set; }
+
     /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
     [CascadingParameter]
     private StudioViewModel Vm { get; set; } = default!;

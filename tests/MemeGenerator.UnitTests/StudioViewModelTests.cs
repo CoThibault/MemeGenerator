@@ -75,6 +75,49 @@ public sealed class StudioViewModelTests : IDisposable
         Assert.Equal("connection", _sut.Error);
     }
 
+    [Fact]
+    public async Task UploadAsync_UpdatesSelectedFileName_When_ImageIsAccepted()
+    {
+        // Arrange
+        var file = Substitute.For<IBrowserFile>();
+        file.Name.Returns("original-name.webp");
+        _service.ReadImageAsync(file, Arg.Any<CancellationToken>()).Returns(new UploadModel(new byte[] { 1 }, "template.png", "data:image/png;base64,AQ=="));
+        // Act
+        await _sut.UploadAsync(file).ConfigureAwait(true);
+        // Assert
+        Assert.Equal("original-name.webp", _sut.SelectedFileName);
+    }
+
+    [Fact]
+    public async Task UploadAsync_PreservesSelectedFileName_When_ReplacementIsRejected()
+    {
+        // Arrange
+        var accepted = Substitute.For<IBrowserFile>();
+        accepted.Name.Returns("accepted.png");
+        _service.ReadImageAsync(accepted, Arg.Any<CancellationToken>()).Returns(new UploadModel(new byte[] { 1 }, "template.png", "data:image/png;base64,AQ=="));
+        await _sut.UploadAsync(accepted).ConfigureAwait(true);
+        var rejected = Substitute.For<IBrowserFile>();
+        _service.ReadImageAsync(rejected, Arg.Any<CancellationToken>()).ThrowsAsync(new ClientOperationException("image_size"));
+        // Act
+        await _sut.UploadAsync(rejected).ConfigureAwait(true);
+        // Assert
+        Assert.Equal("accepted.png", _sut.SelectedFileName);
+    }
+
+    [Fact]
+    public async Task Create_ClearsSelectedFileName_When_PreviousImageWasImported()
+    {
+        // Arrange
+        var file = Substitute.For<IBrowserFile>();
+        file.Name.Returns("previous.png");
+        _service.ReadImageAsync(file, Arg.Any<CancellationToken>()).Returns(new UploadModel(new byte[] { 1 }, "template.png", "data:image/png;base64,AQ=="));
+        await _sut.UploadAsync(file).ConfigureAwait(true);
+        // Act
+        _sut.Create();
+        // Assert
+        Assert.Equal("", _sut.SelectedFileName);
+    }
+
     public void Dispose()
     {
         _sut.Dispose();
