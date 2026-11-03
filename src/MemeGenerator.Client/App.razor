@@ -73,14 +73,14 @@
                             <MudCard Outlined="true">
                                 <MudButton FullWidth="true" OnClick="() => Vm.Open(card.Id, false)" aria-label="@(L["UseTemplate"] + ": " + card.Name)"><MudImage Src="@card.ImageUrl" Height="220" ObjectFit="ObjectFit.Contain" Alt="@card.Name" Class="mud-width-full" /></MudButton>
                                 <MudCardContent>
-                                    <MudText Typo="Typo.h6">@card.Name</MudText>
-                                    <MudText Typo="Typo.body2">@card.ZoneCount @L["TextZones"]</MudText>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                        <div style="min-width: 0; overflow-wrap: anywhere;">
+                                            <MudText Typo="Typo.h6">@card.Name</MudText>
+                                            <MudText Typo="Typo.body2">@card.ZoneCount @L["TextZones"]</MudText>
+                                        </div>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Vm.Open(card.Id, true)" Class="flex-shrink-0" aria-label="@(L["Edit"] + ": " + card.Name)" />
+                                    </MudStack>
                                 </MudCardContent>
-                                <MudCardActions>
-                                    <MudButton Color="Color.Primary" OnClick="() => Vm.Open(card.Id, false)" EndIcon="@Icons.Material.Filled.ArrowForward">@L["UseTemplate"]</MudButton>
-                                    <MudSpacer />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Vm.Open(card.Id, true)" aria-label="@(L["Edit"] + ": " + card.Name)" />
-                                </MudCardActions>
                             </MudCard>
                         </MudItem>
                     }
