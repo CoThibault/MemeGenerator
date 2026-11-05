@@ -128,4 +128,7 @@ Global
 		{4BE80DA4-E4D1-4AC5-8C30-FDD748327B96} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{9F1A702C-5833-458D-891B-8EBC8CA6924E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
+	GlobalSection(RiderSharedRunConfigurations) = postSolution
+		File = LOCAL\retired-rider-configurations\MemeGenerator - Debug-5a7ea5218c0e4cf1929615fefdf13047.run.xml
+	EndGlobalSection
 EndGlobal

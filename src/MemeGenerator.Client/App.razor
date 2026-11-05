@@ -1,4 +1,3 @@
-@using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.Extensions.Localization
 @implements IDisposable
@@ -148,7 +147,7 @@
     /// <summary>Runs a view interaction so shared status and canvas rendering stay coordinated.</summary>
     /// <param name="action">The view action to complete.</param>
     /// <returns>Interaction completion.</returns>
-    private async Task RunActionAsync(Func<Task> action)
+    private static async Task RunActionAsync(Func<Task> action)
     {
         await action().ConfigureAwait(true);
     }
