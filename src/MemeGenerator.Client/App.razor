@@ -1,0 +1,160 @@
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.Extensions.Localization
+@implements IDisposable
+@inject StudioViewModel Vm
+@inject IStringLocalizer<Strings> L
+
+<PageTitle>MemeGenerator · @L["Studio"]</PageTitle>
+<MudThemeProvider Theme="_theme" IsDarkMode="@(Vm.Theme == "dark")" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudLayout>
+    <MudAppBar Fixed="false" Elevation="0" Color="Color.Surface">
+        <MudButton OnClick="Vm.Back" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AutoAwesome">MemeGenerator</MudButton>
+        <MudSpacer />
+        <MudMenu Label="@Vm.Language.ToUpperInvariant()" aria-label="@L["Language"]">
+            <MudMenuItem OnClick="@(() => Vm.LanguageAsync("en"))">English</MudMenuItem>
+            <MudMenuItem OnClick="@(() => Vm.LanguageAsync("fr"))">Français</MudMenuItem>
+        </MudMenu>
+        <MudIconButton Icon="@(Vm.Theme == "dark" ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" OnClick="Vm.ThemeAsync" aria-label="@L["ToggleTheme"]" />
+    </MudAppBar>
+    <MudContainer MaxWidth="MaxWidth.Large" Class="py-6" aria-busy="@Vm.Busy">
+        <MudStack Spacing="4">
+            @if (Vm.Error is not null)
+            {
+                <MudAlert Severity="Severity.Error" role="alert">
+                    @L["error_" + Vm.Error]
+                    @if (Vm.Reference is not null)
+                    {
+                        <MudText Typo="Typo.caption">@L["Reference"]: @Vm.Reference</MudText>
+                    }
+                </MudAlert>
+            }
+            @if (Vm.Success is not null)
+            {
+                <MudAlert Severity="Severity.Success" role="status">@L[Vm.Success]</MudAlert>
+            }
+            @if (Vm.Busy)
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@L["Working"]" />
+            }
+            @if (Vm.Mode == "catalogue")
+            {
+                <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <div>
+                        <MudText Typo="Typo.h5">@L["Templates"] <MudChip T="int" Size="Size.Small">@Vm.Total</MudChip></MudText>
+                        <MudText Typo="Typo.body2">@L["CatalogueHint"]</MudText>
+                    </div>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="Vm.Create" Disabled="@Vm.Busy">@L["NewTemplate"]</MudButton>
+                </MudStack>
+                <form @onsubmit="() => Vm.BrowseAsync()" @onsubmit:preventDefault>
+                    <MudStack Row="true" AlignItems="AlignItems.Center">
+                        <MudTextField T="string" @bind-Value="Vm.Search" Immediate="true" MaxLength="120" Label="@L["Search"]" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Disabled="@Vm.Busy">@L["SearchButton"]</MudButton>
+                    </MudStack>
+                </form>
+                @if (Vm.Templates.Length == 0 && !Vm.Busy)
+                {
+                    <MudPaper Outlined="true" Class="pa-8">
+                        <MudStack AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Large" Color="Color.Primary" />
+                            <MudText Typo="Typo.h6">@L[Vm.Search.Length == 0 ? "EmptyTitle" : "NoResults"]</MudText>
+                            <MudText>@L["EmptyHint"]</MudText>
+                            <MudButton OnClick="Vm.Create" Color="Color.Primary">@L["NewTemplate"]</MudButton>
+                        </MudStack>
+                    </MudPaper>
+                }
+                <MudGrid>
+                    @foreach (var card in Vm.Templates)
+                    {
+                        <MudItem xs="12" sm="6" md="4" @key="card.Id">
+                            <MudCard Outlined="true">
+                                <MudButton FullWidth="true" OnClick="() => Vm.Open(card.Id, false)" aria-label="@(L["UseTemplate"] + ": " + card.Name)"><MudImage Src="@card.ImageUrl" Height="220" ObjectFit="ObjectFit.Contain" Alt="@card.Name" Class="mud-width-full" /></MudButton>
+                                <MudCardContent>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                        <div style="min-width: 0; overflow-wrap: anywhere;">
+                                            <MudText Typo="Typo.h6">@card.Name</MudText>
+                                            <MudText Typo="Typo.body2">@card.ZoneCount @L["TextZones"]</MudText>
+                                        </div>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Vm.Open(card.Id, true)" Class="flex-shrink-0" aria-label="@(L["Edit"] + ": " + card.Name)" />
+                                    </MudStack>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+                    }
+                </MudGrid>
+                @if (Vm.Total > 12)
+                {
+                    <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" aria-label="@L["Pages"]">
+                        <MudButton Disabled="@(Vm.Page == 1 || Vm.Busy)" OnClick="() => Vm.BrowseAsync(Vm.Page - 1)">@L["Previous"]</MudButton>
+                        <MudText>@Vm.Page / @((Vm.Total + 11) / 12)</MudText>
+                        <MudButton Disabled="@(Vm.Page * 12 >= Vm.Total || Vm.Busy)" OnClick="() => Vm.BrowseAsync(Vm.Page + 1)">@L["Next"]</MudButton>
+                    </MudStack>
+                }
+            }
+            else
+            {
+                <CascadingValue Value="Vm">
+                    @if (Vm.Mode == "editor")
+                    {
+                        <TemplateEditorView OnAction="RunActionAsync" />
+                    }
+                    else
+                    {
+                        <MemeComposerView OnAction="RunActionAsync" />
+                    }
+                </CascadingValue>
+            }
+            <MudDivider Class="mt-6" />
+            <MudText Typo="Typo.caption" Align="Align.Center">MemeGenerator · @L["Footer"]</MudText>
+        </MudStack>
+    </MudContainer>
+</MudLayout>
+
+@code {
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight { Primary = "#527832", Background = "#f7f8f4", Surface = "#ffffff", AppbarBackground = "#eeeeee", AppbarText = "#1f2923" },
+        PaletteDark = new PaletteDark { Primary = "#c3ee83", PrimaryContrastText = "#20321c", Background = "#151c18", Surface = "#202a23" },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "12px" },
+        Typography = new Typography { Default = new DefaultTypography { FontFamily = new[] { "system-ui", "sans-serif" } } }
+    };
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        Vm.Changed += OnChanged;
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Vm.InitializeAsync().ConfigureAwait(true);
+            StateHasChanged();
+        }
+        if (Vm.NeedsRender) await Vm.RenderAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Refreshes presentation after a canvas interaction.</summary>
+    private void OnChanged()
+    {
+        StateHasChanged();
+    }
+
+    /// <summary>Runs a view interaction so shared status and canvas rendering stay coordinated.</summary>
+    /// <param name="action">The view action to complete.</param>
+    /// <returns>Interaction completion.</returns>
+    private static async Task RunActionAsync(Func<Task> action)
+    {
+        await action().ConfigureAwait(true);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Vm.Changed -= OnChanged;
+    }
+}

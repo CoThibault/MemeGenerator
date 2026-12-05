@@ -429,3 +429,6 @@ FodyWeavers.xsd
 
 # Local configuration and plaintext secrets
 /LOCAL/
+
+# Rider local workspace
+.idea/

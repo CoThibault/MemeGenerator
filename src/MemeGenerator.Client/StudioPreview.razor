@@ -1,0 +1,40 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Strings> L
+
+<MudPaper Outlined="true" Class="pa-5">
+    <MudStack Spacing="4">
+        <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.subtitle2">@L["Preview"]</MudText>
+            <MudChip T="string" Size="Size.Small">PNG · 500 PX MAX</MudChip>
+        </MudStack>
+        <MudPaper Elevation="0" Class="pa-3 d-flex justify-center align-center overflow-hidden" MinHeight="270px">
+            @if (Vm.ImageUrl.Length == 0)
+            {
+                @if (EmptyContent is not null)
+                {
+                    @EmptyContent
+                }
+                else
+                {
+                    <MudStack AlignItems="AlignItems.Center">
+                        <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Large" />
+                        <MudText Typo="Typo.body2">@L["ChooseImageHint"]</MudText>
+                    </MudStack>
+                }
+            }
+            <canvas id="stageCanvas" class="@(Vm.Mode == "editor" ? "editing" : "")" hidden="@(Vm.ImageUrl.Length == 0)" aria-label="@L["Preview"]"></canvas>
+        </MudPaper>
+        <MudText Typo="Typo.caption">@L[Vm.Mode == "editor" ? "DragHint" : "LocalRender"]</MudText>
+    </MudStack>
+</MudPaper>
+
+@code {
+    /// <summary>Gets or sets optional content displayed before an image is loaded.</summary>
+    [Parameter]
+    public RenderFragment? EmptyContent { get; set; }
+
+    /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
+    [CascadingParameter]
+    private StudioViewModel Vm { get; set; } = default!;
+}

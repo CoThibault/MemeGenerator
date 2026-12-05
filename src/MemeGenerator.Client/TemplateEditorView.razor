@@ -1,0 +1,119 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.Extensions.Localization
+@inherits StudioView
+@inject IStringLocalizer<Strings> L
+
+<MudButton Class="align-self-start" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="() => RunAsync(Vm.Back)">@L["Back"]</MudButton>
+<MudText Typo="Typo.overline" Color="Color.Primary">@L["TemplateEditor"]</MudText>
+<MudText Typo="Typo.h4">@L[Vm.Existing ? "EditTemplate" : "NewTemplate"]</MudText>
+<MudGrid>
+    <MudItem xs="12" md="6">
+        <StudioPreview>
+            <EmptyContent>
+                <MudFileUpload T="IBrowserFile" DragAndDrop="true" @bind-Dragging="_dragging"
+                               FilesChanged="UploadAsync" Accept="image/png,image/jpeg,image/webp"
+                               Disabled="@Vm.Busy" Class="mud-width-full">
+                    <CustomContent>
+                        <MudPaper Outlined="true" MinHeight="240px"
+                                  Class="@($"pa-6 d-flex flex-column justify-center align-center gap-4 mud-border-primary {(_dragging ? "border-solid border-2" : "border-dashed")}")"
+                                  @ondragenter="() => { if (!Vm.Busy) _dragging = true; }">
+                            <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" Color="Color.Primary" />
+                            <MudText Align="Align.Center">@L["DropImage"]</MudText>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="context.OpenFilePickerAsync" Disabled="@Vm.Busy">@L["BrowseImage"]</MudButton>
+                            <MudText Typo="Typo.caption" Align="Align.Center">@L["ImageLimits"]</MudText>
+                        </MudPaper>
+                    </CustomContent>
+                    <SelectedTemplate />
+                </MudFileUpload>
+            </EmptyContent>
+        </StudioPreview>
+    </MudItem>
+    <MudItem xs="12" md="6">
+        <MudPaper Outlined="true" Class="pa-5">
+            <MudStack Spacing="4">
+                <MudTextField T="string" @bind-Value="Vm.Name" Immediate="true" MaxLength="120" Label="@L["Name"]" Placeholder="@L["NamePlaceholder"]" Variant="Variant.Outlined" />
+                <MudFileUpload T="IBrowserFile" FilesChanged="UploadAsync" Accept="image/png,image/jpeg,image/webp" Disabled="@Vm.Busy">
+                    <CustomContent>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="context.OpenFilePickerAsync" Disabled="@Vm.Busy">@L[Vm.Existing ? "ReplaceImage" : "ChooseImage"]</MudButton>
+                    </CustomContent>
+                    <SelectedTemplate>
+                        @if (Vm.SelectedFileName.Length > 0)
+                        {
+                            <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Class="ma-0 mt-3 py-2"
+                                     Style="height: auto; white-space: normal; overflow-wrap: anywhere;">@Vm.SelectedFileName</MudChip>
+                        }
+                    </SelectedTemplate>
+                </MudFileUpload>
+                <MudText Typo="Typo.caption">@L["ImageLimits"]</MudText>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudText Typo="Typo.h6">@L["Zones"]</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => RunAsync(Vm.AddZone)" Disabled="@(Vm.ImageUrl.Length == 0 || Vm.Zones.Length >= 12)">@L["Add"]</MudButton>
+                </MudStack>
+                <MudStack Row="true" Wrap="Wrap.Wrap">
+                    @for (var i = 0; i < Vm.Zones.Length; i++)
+                    {
+                        var index = i;
+                        <MudButton Variant="@(Vm.Selected == index ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small" OnClick="() => RunAsync(() => SelectZone(index))">@(index + 1) · @Vm.Zones[index].Label</MudButton>
+                    }
+                </MudStack>
+                @if (Vm.Zones.Length > 0)
+                {
+                    var zone = Vm.Zones[Vm.Selected];
+                    <MudTextField T="string" @bind-Value="zone.Label" Immediate="true" MaxLength="60" Label="@L["ZoneLabel"]" Variant="Variant.Outlined" />
+                    <MudGrid>
+                        <MudItem xs="6"><MudNumericField T="double" @bind-Value="zone.X" @bind-Value:after="() => RunAsync(Vm.Refresh)" Min="0" Max="1" Step="0.01" Label="@L["Left"]" Variant="Variant.Outlined" /></MudItem>
+                        <MudItem xs="6"><MudNumericField T="double" @bind-Value="zone.Y" @bind-Value:after="() => RunAsync(Vm.Refresh)" Min="0" Max="1" Step="0.01" Label="@L["Top"]" Variant="Variant.Outlined" /></MudItem>
+                        <MudItem xs="6"><MudNumericField T="double" @bind-Value="zone.Width" @bind-Value:after="() => RunAsync(Vm.Refresh)" Min="0.02" Max="1" Step="0.01" Label="@L["Width"]" Variant="Variant.Outlined" /></MudItem>
+                        <MudItem xs="6"><MudNumericField T="double" @bind-Value="zone.Height" @bind-Value:after="() => RunAsync(Vm.Refresh)" Min="0.02" Max="1" Step="0.01" Label="@L["Height"]" Variant="Variant.Outlined" /></MudItem>
+                    </MudGrid>
+                    <MudText Typo="Typo.caption">@L["CoordinateHint"]</MudText>
+                    <MudButton Color="Color.Error" OnClick="() => RunAsync(Vm.RemoveZone)">@L["RemoveZone"]</MudButton>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" OnClick="() => RunAsync(Vm.SaveAsync)" Disabled="@(Vm.Busy || Vm.ImageUrl.Length == 0 || Vm.Zones.Length == 0)">@L["SaveTemplate"]</MudButton>
+                @if (Vm.Existing)
+                {
+                    <MudButton Color="Color.Error" FullWidth="true" OnClick="() => RunAsync(() => { Vm.ConfirmDelete = true; })" Disabled="@Vm.Busy">@L["DeleteTemplate"]</MudButton>
+                }
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+<MudDialog Visible="Vm.ConfirmDelete" VisibleChanged="value => RunAsync(() => { Vm.ConfirmDelete = value; })" Options="_deleteOptions">
+    <TitleContent><MudText Typo="Typo.h6">@L["DeleteTemplate"]</MudText></TitleContent>
+    <DialogContent><MudText>@L["DeleteWarning"]</MudText></DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => RunAsync(() => { Vm.ConfirmDelete = false; })">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="() => RunAsync(Vm.DeleteAsync)" Disabled="@Vm.Busy">@L["Delete"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly DialogOptions _deleteOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+    private bool _dragging;
+
+    /// <summary>Gets or sets the shared presentation state supplied by the studio shell.</summary>
+    [CascadingParameter]
+    private StudioViewModel Vm { get; set; } = default!;
+
+    /// <summary>Imports a file from either picker and refreshes the shared preview.</summary>
+    /// <param name="file">Selected file, or null when selection is cleared.</param>
+    /// <returns>Import completion.</returns>
+    private async Task UploadAsync(IBrowserFile? file)
+    {
+        _dragging = false;
+        if (file is not null)
+        {
+            await RunAsync(() => Vm.UploadAsync(file)).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Selects the zone whose controls should be displayed.</summary>
+    /// <param name="index">Selected zone index.</param>
+    private void SelectZone(int index)
+    {
+        Vm.Selected = index;
+        Vm.Refresh();
+    }
+}

@@ -1,0 +1,4 @@
+/* Canvas sizing and pointer behavior are specific to the image editor. */
+#stageCanvas { display:block; max-width:100%; height:auto; }
+#stageCanvas.editing { touch-action:none; cursor:move; }
+#stageCanvas[hidden] { display:none; }

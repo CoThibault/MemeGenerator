@@ -9,4 +9,6 @@ The example demonstrates synchronous preparation followed by an actually asynchr
 
 `Assert.Same` verifies exact result-reference forwarding, not deep equality. The explicit mock result prevents a default mock response from passing. `Task.FromResult` appears only in mock configuration to simulate a completed operation. The test is one behavioral reference, not a complete suite for every contract. Neither file is executed as part of this documentation task.
 
+The internal example types follow the [accessibility rules](../agent-rules/csharp.md#accessibility). If placed in separate production and test assemblies, configure friend access for the test assembly and `DynamicProxyGenAssembly2` as described there. The test class remains public for xUnit discovery.
+
 Authoritative rules: [C#](../agent-rules/csharp.md), [async](../agent-rules/async.md), and [testing](../agent-rules/testing.md).
