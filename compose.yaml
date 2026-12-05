@@ -85,12 +85,9 @@ services:
     image: caddy:2.11.7-alpine
     environment:
       APP_UPSTREAM: server:8080
-      MEME_HOST: ${MEME_HOST:-localhost}
-      MEME_HTTPS_PORT: ${MEME_HTTPS_PORT:-8443}
     ports:
       - "${MEME_BIND:-127.0.0.1}:${MEME_PORT:-8080}:80"
-      - "${MEME_BIND:-127.0.0.1}:${MEME_HTTPS_PORT:-8443}:${MEME_HTTPS_PORT:-8443}"
-    volumes: ["./infra/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data", "caddy-config:/config"]
+    volumes: ["./infra/Caddyfile:/etc/caddy/Caddyfile:ro"]
     networks: [storage, edge]
     depends_on:
       seaweed: { condition: service_healthy }
@@ -107,8 +104,6 @@ networks:
 volumes:
   postgres-data:
   seaweed-data:
-  caddy-data:
-  caddy-config:
   database-config:
   storage-config:
   server-config:

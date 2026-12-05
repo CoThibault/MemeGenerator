@@ -12,7 +12,7 @@ This is the target architecture for MemeGenerator. Product behavior and access p
 | API | ASP.NET Core Minimal API. |
 | Template and text-zone metadata | PostgreSQL. |
 | Template image objects | Open-source SeaweedFS with an S3-compatible interface. |
-| Network entry | Caddy. |
+| Network entry | Caddy; platform Nginx terminates HTTPS in production. |
 
 SeaweedFS is selected for a local and production trial; its pinned version is recorded in [deployment](deployment.md). PostgreSQL is explicitly selected and is not to be replaced merely because its license name differs from the preferred license names for new dependencies. Actual component versions, licenses, and relevant transitive obligations must be checked under [dependency rules](../agent-rules/dependencies.md).
 
@@ -29,7 +29,7 @@ Browser
    `-- Required object reads -----> SeaweedFS
 ```
 
-Caddy routes frontend and API requests to .NET. It routes the intended template-image reads directly to SeaweedFS so image bytes bypass .NET. These reads share the application origin through the bounded route defined in [deployment](deployment.md#networking-and-storage).
+In production, the browser connects to the platform Nginx over HTTPS, which forwards requests to Caddy over HTTP (see [Nginx integration](nginx.md)). In DEV, the browser connects directly to Caddy over HTTP. Caddy routes frontend and API requests to .NET. It routes the intended template-image reads directly to SeaweedFS so image bytes bypass .NET. These reads share the application origin through the bounded route defined in [deployment](deployment.md#networking-and-storage).
 
 Expose only the object-read paths needed by the application, with no S3 writes, bucket listings, or administration interfaces. Image reads remain accessible to users who can reach the application. Caddy does not make these images private or provide application authentication.
 

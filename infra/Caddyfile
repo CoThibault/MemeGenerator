@@ -1,18 +1,8 @@
 {
     admin off
-    auto_https {$MEME_AUTO_HTTPS:disable_redirects}
+    auto_https off
 }
-(automatic_tls) {
-    # Preserve Caddy's existing automatic HTTPS behavior for local development.
-}
-(external_tls) {
-    tls /etc/caddy/certificates/fullchain.pem /etc/caddy/certificates/privkey.pem
-}
-:80 {
-    redir https://{$MEME_HOST:localhost}:{$MEME_HTTPS_PORT:8443}{uri} 308
-}
-https://{$MEME_HOST:localhost}:{$MEME_HTTPS_PORT:8443} {
-    import {$MEME_TLS_MODE:automatic_tls}
+http://:80 {
     encode zstd gzip
     header X-Content-Type-Options nosniff
     @image {

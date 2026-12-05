@@ -118,3 +118,9 @@ A final startup-script check exposed a Windows PowerShell localhost resolution d
 - Browser checks exercised selection from the empty preview, disappearance of the drop area, canvas display, shared filename display, and replacement through IMAGE with a long filename. No template was saved or deleted.
 - The physical drag gesture from the operating-system file explorer was not exercised; the implementation uses MudBlazor 9.11.0 drag handling. Storage integration tests were not rerun for this presentation change.
 - New local commit for human review; no push or merge.
+
+## Shared HTTP gateway change (5 December 2026)
+
+- Docker Compose configuration validation succeeded using Compose v5.7.0. The single DEV/PROD configuration exposes only Caddy on HTTP, with no certificate mount or HTTPS port, including when a custom bind address and HTTP port are supplied. The previous HTTPS port environment variable has no effect.
+- Caddy routing directives match the previous routes. Rider continues to use the shared Compose file. The former certificate overlay is obsolete.
+- Caddy runtime validation and end-to-end Nginx checks remain pending: Docker engine access was denied in the editing session. No application code changed, and no application build or tests were run for this configuration-only change.

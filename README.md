@@ -12,7 +12,7 @@ From the repository directory:
 docker compose up -d --build --wait
 ```
 
-Open **https://localhost:8443**. Compose generates missing secrets under ignored `LOCAL/`, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
+Open **http://localhost:8080**. Compose generates missing secrets under ignored `LOCAL/`, builds the Release application and starts PostgreSQL, SeaweedFS and Caddy with persistent volumes. Subsequent runs preserve secrets and data. The first build needs internet access to the official container registries and NuGet.
 
 ```powershell
 # Stop without deleting persistent data:
@@ -25,24 +25,11 @@ docker compose logs --tail 100 server
 
 Do not use `down -v` on data you want to keep. See [backup and recovery](docs/project/deployment.md#backup-and-recovery).
 
-## HTTPS
+## HTTP gateway
 
-Caddy serves the frontend, API and images over the same HTTPS origin. HTTP on port 8080 only redirects to the configured HTTPS origin, preserving the path, query and request method. Open HTTPS directly when sending data. Internal container traffic remains on the private Docker network without additional TLS.
+Caddy serves the frontend, API and images over HTTP in every environment. It does not manage HTTPS, redirects or certificates. Customize `MEME_PORT` (HTTP port) and `MEME_BIND` in an ignored `.env` file at the repository root. Shell environment variables take precedence. For an existing installation, copy `LOCAL/compose.env` to `.env` once to preserve customized addresses; alternatively pass `--env-file LOCAL/compose.env` to every Compose command.
 
-For localhost, Caddy creates and renews a local certificate. Its authority persists in the `caddy-data` volume. Compose waits for the application health endpoint through the private network; this does not verify browser certificate trust. After the first startup, export only the public root certificate and trust this installation's root for your Windows user:
-
-```powershell
-docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt LOCAL/caddy-root.crt
-Import-Certificate -FilePath LOCAL/caddy-root.crt -CertStoreLocation Cert:\CurrentUser\Root
-```
-
-Restart the browser if necessary, then open **https://localhost:8443**. Browsers with a separate certificate store also need this root imported. Do not bypass browser certificate errors or distribute Caddy's private CA keys. Recreating the Caddy data volume creates a different authority and requires replacing the trusted root.
-
-Customize `MEME_HOST` (hostname only), `MEME_HTTPS_PORT`, `MEME_PORT` (HTTP port) and `MEME_BIND` in an ignored `.env` file at the repository root. Missing keys use the defaults below. Shell environment variables take precedence. For an existing installation, copy `LOCAL/compose.env` to `.env` once to preserve customized addresses; alternatively pass `--env-file LOCAL/compose.env` to every Compose command.
-
-For a public deployment, set the real DNS hostname, `MEME_BIND=0.0.0.0`, `MEME_PORT=80` and `MEME_HTTPS_PORT=443`. Point DNS to the host and allow inbound ports 80/443; Caddy obtains and renews publicly trusted certificates automatically. For private network names, provision a certificate trusted by all client devices or distribute the local Caddy root through your organization's trust process. See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) for certificate requirements.
-
-For **PROD with an externally supplied certificate**, explicitly add `-f compose.yaml -f compose.prod.yaml`. Follow the [production certificate procedure](docs/project/deployment.md#production-with-an-external-certificate) for files, configuration, validation and renewal. The default local command above remains unchanged and requires no external certificate.
+For **PROD behind the platform Nginx**, use the same Compose configuration with environment-specific addresses. Nginx owns HTTPS and certificates. Follow the [Nginx integration guide](docs/project/nginx.md) for settings, startup and validation.
 
 ## Try the complete workflow
 
@@ -70,7 +57,7 @@ The one-shot `initialize` Compose service creates files under ignored `LOCAL/` o
 | `LOCAL/s3-access-key.txt`, `s3-secret-key.txt` | Random storage credentials used to create the two configuration files below. |
 | `LOCAL/s3.json` | SeaweedFS S3 identity configuration; copied to its private runtime configuration volume. |
 | `LOCAL/settings.json` | `ConnectionStrings:Database` and `Storage:Endpoint`, `AccessKey`, `SecretKey`, `Bucket`. Loaded only by the server. |
-| `.env` (optional, repository root) | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080` (HTTP redirect), `MEME_HOST=localhost`, `MEME_HTTPS_PORT=8443`. Existing files use these defaults for missing keys. |
+| `.env` (optional, repository root) | `MEME_BIND=127.0.0.1`, `MEME_PORT=8080` (HTTP gateway). Existing files use these defaults for missing keys. |
 | `MEME_SETTINGS_FILE` | Override the server JSON settings file path. |
 | `Database__Host` | Container-only host override; switches PostgreSQL to port 5432. |
 | `Storage__Endpoint` | Overrides the endpoint; full stack uses `http://seaweed:8333`. |
@@ -96,7 +83,7 @@ See [verification results and remaining limits](docs/project/verification.md), [
 
 ## Access and production limits
 
-There is no authentication or ownership: anyone who can reach the application can manage every template. The default entry point binds only to localhost. A shared deployment needs environment-specific network access controls and a trusted TLS certificate; see [HTTPS](#https). No hosting provider, VPS or pipeline is imposed. Simultaneous edits use last-write-wins; writes are serialized for cross-store consistency. No duplicate-image detection, collaborative editing or saved meme history is provided.
+There is no authentication or ownership: anyone who can reach the application can manage every template. The default entry point binds only to localhost. A shared deployment needs environment-specific network access controls and a trusted TLS certificate; see [Nginx integration](docs/project/nginx.md). No hosting provider, VPS or pipeline is imposed. Simultaneous edits use last-write-wins; writes are serialized for cross-store consistency. No duplicate-image detection, collaborative editing or saved meme history is provided.
 
 ## License
 
