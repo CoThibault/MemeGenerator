@@ -18,13 +18,13 @@ See [configuration and secrets](../../README.md#configuration-and-secrets) for a
 
 ## Backup and recovery
 
-For an installation using a dedicated environment file, retain its `--env-file` argument on every Compose command in this section.
+For production, retain both `-f compose.yaml -f compose.production.yaml` arguments on every Compose command in this section; follow the [installation guide](../../deploy/README.md). For an installation using a dedicated environment file, retain its `--env-file` argument as well.
 
 Back up PostgreSQL and SeaweedFS together while writes and the cleanup worker are stopped. An independent live copy of just one store is not a consistent application backup. For this first local version, use an offline volume backup:
 
 1. Stop any host debugger/server. Stop the complete Compose stack without removing volumes: `docker compose stop`.
 2. Archive the complete `memegenerator_postgres-data` and `memegenerator_seaweed-data` volumes using Docker Desktop volume export or a trusted volume-backup tool. Preserve Unix ownership/permissions. Also copy the matching `.env` and `LOCAL` configuration into protected backup storage. Never send secrets to source control.
-3. Record the image tags, application commit, archive checksums and date with the backup. Start the stack again using `docker compose up -d --build --wait`.
+3. Record the image tags, application commit, archive checksums and date with the backup. Start the stack again using the installation startup command (`--no-build` for production, `--build` for development).
 4. To rehearse recovery, use a separate machine or an isolated Compose project and **new empty volumes**; keep the originals intact. Import both archives, restore their matching protected configuration, and use the same PostgreSQL major version and SeaweedFS version. For another Compose project, override the top-level project name (`docker compose -p memegenerator-restore ...`) and use a different Caddy port.
 5. Start storage first, then the application. Verify template count, names and ordered zone geometry; fetch their images; create a temporary template, compose/copy a meme, replace its image and delete it. Only switch real traffic after that rehearsal succeeds.
 
@@ -38,4 +38,4 @@ Before the first release, schema changes update the single initial migration `00
 
 ## Production adaptation
 
-Use the existing platform Nginx as the HTTPS entry point, with the HTTP-only Caddy gateway provided by the shared Compose configuration. See [Nginx integration](nginx.md) for startup, network restrictions and validation. The application deliberately has no user authentication or ownership. Docker Desktop is the validated local engine; Podman compatibility is intended but not tested. The single-node SeaweedFS trial topology and serialized mutations suit this initial version; capacity planning and high availability are outside this delivery.
+Use the existing platform Nginx as the HTTPS entry point, with the HTTP-only Caddy gateway provided by the shared Compose configuration and production overlay. See [release preparation](release.md) and [installation](../../deploy/README.md). See [Nginx integration](nginx.md) for startup, network restrictions and validation. The application deliberately has no user authentication or ownership. Docker Desktop is the validated local engine; Podman compatibility is intended but not tested. The single-node SeaweedFS trial topology and serialized mutations suit this initial version; capacity planning and high availability are outside this delivery.

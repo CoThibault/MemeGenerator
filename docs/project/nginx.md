@@ -8,24 +8,7 @@ Nginx owns DNS-facing HTTPS, certificates, renewal, HTTP-to-HTTPS redirection an
 
 ## Start the gateway
 
-Use a separate deployment directory/machine from DEV to isolate configuration and persistent volumes. Use Docker Compose v2 or later. Create ignored `LOCAL/production.env`:
-
-```dotenv
-MEME_BIND=127.0.0.1
-MEME_PORT=8080
-```
-
-These are also the defaults and suit Nginx running on the same host outside Docker. If Nginx runs on another host or in a container, use a reachable private host interface and the corresponding address in Nginx, restricting access to the gateway to the Nginx source only. A container's own loopback is not the Docker host. Never publish the plain HTTP gateway to clients or the Internet. No MEME_HOST, MEME_HTTPS_PORT or certificate settings are required in any environment.
-
-From the repository root:
-
-```powershell
-docker compose --env-file LOCAL/production.env config --quiet
-docker compose --env-file LOCAL/production.env run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-docker compose --env-file LOCAL/production.env up -d --build --wait
-```
-
-Proceed only after validation succeeds. The first build requires access to image registries and NuGet or previously prepared images. For an existing running installation, recreate only Caddy with the same Compose arguments and `up -d --no-deps --force-recreate caddy`. Retain the env-file argument for all production operations, including backups. Do not remove persistent volumes or existing certificate files simply to change gateway mode.
+Use a dedicated deployment directory and the published image. Follow the [production installation guide](../../deploy/README.md) for Compose commands and configuration. The default bind and port suit Nginx running on the same host outside Docker. If Nginx runs on another host or in a container, use a reachable private host interface and the corresponding address in Nginx, restricting access to the gateway to the Nginx source only. A container's own loopback is not the Docker host. Never publish the plain HTTP gateway to clients or the Internet. No MEME_HOST, MEME_HTTPS_PORT or certificate settings are required.
 
 ## Nginx configuration
 

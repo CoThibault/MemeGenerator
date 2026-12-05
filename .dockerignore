@@ -5,3 +5,6 @@
 LOCAL
 tests
 .env
+
+artifacts/
+**/.env

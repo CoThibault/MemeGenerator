@@ -29,7 +29,7 @@ Do not use `down -v` on data you want to keep. See [backup and recovery](docs/pr
 
 Caddy serves the frontend, API and images over HTTP in every environment. It does not manage HTTPS, redirects or certificates. Customize `MEME_PORT` (HTTP port) and `MEME_BIND` in an ignored `.env` file at the repository root. Shell environment variables take precedence. For an existing installation, copy `LOCAL/compose.env` to `.env` once to preserve customized addresses; alternatively pass `--env-file LOCAL/compose.env` to every Compose command.
 
-For **PROD behind the platform Nginx**, use the same Compose configuration with environment-specific addresses. Nginx owns HTTPS and certificates. Follow the [Nginx integration guide](docs/project/nginx.md) for settings, startup and validation.
+For **PROD behind the platform Nginx**, use the production Compose overlay and a published image. See [release preparation](docs/project/release.md), [installation](deploy/README.md) and [Nginx integration](docs/project/nginx.md). Nginx owns HTTPS and certificates.
 
 ## Try the complete workflow
 
@@ -89,4 +89,4 @@ There is no authentication or ownership: anyone who can reach the application ca
 
 Project code uses the [MIT license](LICENSE). [Third-party notices](THIRD-PARTY-NOTICES.md) inventory pinned dependencies and retained licenses. Npgsql's PostgreSQL license is an explicit approved exception; StbImageSharp is used under its MIT option. Impact is not bundled. SkiaSharp is not part of the final dependencies.
 
-For CI/CD, inject equivalent runtime settings from protected GitLab (or other CI) secret storage. Do not pass runtime secrets as Docker build arguments or commit generated local files. No pipeline is supplied.
+For CI/CD, inject equivalent runtime settings from protected GitLab (or other CI) secret storage. Do not pass runtime secrets as Docker build arguments or commit generated local files. Release publication is manual; see [release preparation](docs/project/release.md).

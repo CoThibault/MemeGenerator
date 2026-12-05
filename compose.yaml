@@ -4,7 +4,7 @@ x-logging: &logging
   options: { max-size: "10m", max-file: "3" }
 services:
   initialize:
-    image: postgres:18.6-alpine
+    image: ${POSTGRES_IMAGE:-postgres:18.6-alpine}
     entrypoint: /bin/sh
     command:
       - -ec
@@ -40,7 +40,7 @@ services:
     restart: "no"
     logging: *logging
   postgres:
-    image: postgres:18.6-alpine
+    image: ${POSTGRES_IMAGE:-postgres:18.6-alpine}
     environment:
       POSTGRES_DB: memes
       POSTGRES_USER: memes
@@ -56,7 +56,7 @@ services:
       retries: 30
     logging: *logging
   seaweed:
-    image: chrislusf/seaweedfs:4.50
+    image: ${SEAWEED_IMAGE:-chrislusf/seaweedfs:4.50}
     command: [server, "-dir=/data", "-ip=seaweed", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=64", "-filer", "-s3", "-s3.config=/run/secrets/s3-config"]
     volumes: [seaweed-data:/data, "./infra/filer.toml:/etc/seaweedfs/filer.toml:ro", "storage-config:/run/secrets:ro"]
     networks: [storage]
@@ -82,7 +82,7 @@ services:
       seaweed: { condition: service_healthy }
     logging: *logging
   caddy:
-    image: caddy:2.11.7-alpine
+    image: ${CADDY_IMAGE:-caddy:2.11.7-alpine}
     environment:
       APP_UPSTREAM: server:8080
     ports:

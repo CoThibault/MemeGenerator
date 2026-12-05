@@ -124,3 +124,10 @@ A final startup-script check exposed a Windows PowerShell localhost resolution d
 - Docker Compose configuration validation succeeded using Compose v5.7.0. The single DEV/PROD configuration exposes only Caddy on HTTP, with no certificate mount or HTTPS port, including when a custom bind address and HTTP port are supplied. The previous HTTPS port environment variable has no effect.
 - Caddy routing directives match the previous routes. Rider continues to use the shared Compose file. The former certificate overlay is obsolete.
 - Caddy runtime validation and end-to-end Nginx checks remain pending: Docker engine access was denied in the editing session. No application code changed, and no application build or tests were run for this configuration-only change.
+
+## Production release preparation (5 December 2026)
+
+- Compose v5.7.0 validated the unchanged development build path and the production overlay in a separate directory containing only deployment configuration, without a Dockerfile or source code.
+- Verified that production has no server build directive, requires MEME_IMAGE, accepts a digest reference, supports custom HTTP bind/port and optional mirrored dependency references, publishes only Caddy, and retains the internal storage network. Development still selects the local build.
+- Docker engine access was denied in this session. No image was built, pushed, or scanned; no container startup, integration test, Nginx acceptance test, or backup/restore rehearsal was executed. Complete the release gates in [release preparation](release.md) on the build machine before publication.
+- No application code, tag, commit, push or merge was changed; the deployment changes await human review.
